@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import CtaBand from '../components/CtaBand.astro';
+import Mockup from '../components/Mockup.astro';
 
 // ─────────────────────────────────────────────────────────────
 // Your portfolio. Fill these in as projects go live.
@@ -10,28 +11,31 @@ import CtaBand from '../components/CtaBand.astro';
 // ─────────────────────────────────────────────────────────────
 const projects = [
   {
-    title: 'Project coming soon',
-    category: 'Café & restaurant',
+    title: 'Café & restaurant',
+    category: 'Sample design',
     description: 'A fresh, mobile-first site with menu, opening times and table bookings.',
     image: '',
     url: '',
     hue: 255,
+    kind: 'cafe',
   },
   {
-    title: 'Project coming soon',
-    category: 'Trades & home services',
+    title: 'Trades & home services',
+    category: 'Sample design',
     description: 'A fast site built to generate calls and quote requests from local searches.',
     image: '',
     url: '',
     hue: 200,
+    kind: 'trades',
   },
   {
-    title: 'Project coming soon',
-    category: 'Health & beauty',
+    title: 'Health & beauty',
+    category: 'Sample design',
     description: 'An elegant site showcasing treatments, prices and online booking.',
     image: '',
     url: '',
     hue: 320,
+    kind: 'salon',
   },
 ];
 ---
@@ -44,8 +48,8 @@ const projects = [
     <div class="backdrop" aria-hidden="true"></div>
     <div class="container">
       <p class="eyebrow">Work</p>
-      <h1>Recent projects.</h1>
-      <p class="lead">A selection of websites built for local businesses. New case studies are on the way.</p>
+      <h1>Our work.</h1>
+      <p class="lead">Sample designs showing the kind of website we build for local businesses. Real client projects will appear here as they go live.</p>
     </div>
   </section>
 
@@ -58,14 +62,7 @@ const projects = [
               {p.image ? (
                 <img src={p.image} alt={`${p.title} website screenshot`} loading="lazy" decoding="async" width="800" height="600" />
               ) : (
-                <div class="placeholder" aria-hidden="true">
-                  <div class="frame">
-                    <div class="b"></div>
-                    <div class="l l1"></div>
-                    <div class="l l2"></div>
-                    <div class="c"></div>
-                  </div>
-                </div>
+                <div class="placeholder"><Mockup kind={p.kind as any} /></div>
               )}
             </div>
             <div class="info">
@@ -95,33 +92,10 @@ const projects = [
     transition: transform 0.25s, box-shadow 0.25s;
   }
   .project:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
-  .thumb {
-    aspect-ratio: 4 / 3;
-    background:
-      radial-gradient(80% 80% at 100% 0%, hsl(var(--h) 90% 70% / 0.55), transparent 70%),
-      linear-gradient(135deg, hsl(var(--h) 80% 96%), hsl(var(--h) 60% 88%));
-    overflow: hidden;
-  }
+  .thumb { aspect-ratio: 4 / 3; background: var(--tint); border-bottom: 1px solid var(--line); overflow: hidden; }
   .thumb img { width: 100%; height: 100%; object-fit: cover; }
-  .placeholder { height: 100%; display: grid; place-items: end center; padding: 2rem 2rem 0; }
-  .frame {
-    width: 100%;
-    height: 82%;
-    background: #fff;
-    border-radius: 12px 12px 0 0;
-    box-shadow: var(--shadow-lg);
-    padding: 1.25rem;
-    display: grid;
-    align-content: start;
-    gap: 0.6rem;
-    transition: transform 0.35s;
-  }
-  .project:hover .frame { transform: translateY(-6px); }
-  .frame .b { height: 10px; width: 30%; border-radius: 5px; background: hsl(var(--h) 70% 55%); margin-bottom: 0.6rem; }
-  .frame .l { height: 12px; border-radius: 6px; background: rgb(13 13 20 / 0.1); }
-  .frame .l1 { width: 80%; height: 16px; background: rgb(13 13 20 / 0.7); }
-  .frame .l2 { width: 55%; }
-  .frame .c { height: 3.5rem; border-radius: 8px; background: hsl(var(--h) 70% 96%); margin-top: 0.6rem; }
+  .placeholder { height: 100%; display: grid; place-items: center; padding: 1.75rem; transition: transform 0.35s; }
+  .project:hover .placeholder { transform: translateY(-4px); }
   .info { padding: 1.5rem 1.75rem 1.75rem; }
   .cat {
     font-size: 0.8125rem;
@@ -138,5 +112,5 @@ const projects = [
     color: var(--ink);
     text-decoration: none;
   }
-  .visit:hover { color: var(--accent); }
+  .visit:hover { text-decoration: underline; }
 </style>

@@ -10,7 +10,6 @@ const {
 <section class="section">
   <div class="container">
     <div class="band">
-      <div class="glow" aria-hidden="true"></div>
       <h2>{title}</h2>
       <p>{text}</p>
       <a href="/contact/" class="btn btn-light btn-lg">
@@ -31,18 +30,9 @@ const {
     padding: clamp(3rem, 8vw, 5.5rem) clamp(1.5rem, 6vw, 5rem);
     text-align: center;
   }
-  .glow {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background:
-      radial-gradient(50% 80% at 50% 120%, var(--accent) 0%, transparent 70%),
-      radial-gradient(30% 50% at 100% 0%, rgb(91 61 245 / 0.35), transparent 70%);
-    opacity: 0.9;
-  }
   h2 { color: #fff; max-width: 20ch; margin-inline: auto; }
   p {
-    color: rgb(255 255 255 / 0.7);
+    color: rgb(255 255 255 / 0.82);
     max-width: 36rem;
     margin: 1.25rem auto 2.25rem;
     font-size: 1.125rem;

@@ -1,0 +1,22 @@
+---
+// Drop-in photo slot. Put a file named e.g. "about.jpg" in src/assets/photos/
+// and <Photo name="about" alt="..." /> shows it (resized + WebP automatically).
+// With no file yet, whatever is inside <Photo>...</Photo> shows instead.
+import { Image } from 'astro:assets';
+interface Props { name: string; alt: string; ratio?: string; sizes?: string }
+const { name, alt, ratio = '4 / 3', sizes = '(min-width: 960px) 40vw, 100vw' } = Astro.props;
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.{jpg,jpeg,png,webp,avif}');
+const match = Object.keys(files).find(
+  (p) => p.split('/').pop()!.replace(/\.[^.]+$/, '').toLowerCase() === name.toLowerCase(),
+);
+const img = match ? (await files[match]()).default : null;
+---
+{img ? (
+  <Image src={img} alt={alt} widths={[400, 800, 1200, 1600]} sizes={sizes} class="photo" style={`aspect-ratio:${ratio}`} />
+) : (
+  <slot />
+)}
+
+<style>
+  .photo { width: 100%; height: auto; object-fit: cover; border-radius: var(--radius); filter: grayscale(1); }
+</style>

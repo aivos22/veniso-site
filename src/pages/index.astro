@@ -1,17 +1,19 @@
 ---
 import Base from '../layouts/Base.astro';
 import CtaBand from '../components/CtaBand.astro';
+import Mockup from '../components/Mockup.astro';
+import Photo from '../components/Photo.astro';
 import { SITE } from '../config';
 
 const benefits = [
   {
     title: 'Fast',
-    text: 'Pages load in a blink. Faster sites rank higher on Google and keep visitors from bouncing to a competitor.',
+    text: 'Pages load in a blink. Faster sites rank higher on Google and keep visitors from leaving for a competitor.',
     icon: '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>',
   },
   {
     title: 'Mobile-friendly',
-    text: 'Most of your customers find you on their phone. Every site is designed for small screens first, then scaled up.',
+    text: 'Most customers find you on their phone. Every site is designed for small screens first, then scaled up.',
     icon: '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',
   },
   {
@@ -21,10 +23,16 @@ const benefits = [
   },
 ];
 
+const examples = [
+  { kind: 'cafe', title: 'Cafés & restaurants', text: 'Menu, opening times and directions, right where hungry customers look.' },
+  { kind: 'trades', title: 'Trades & home services', text: 'Built to get the phone ringing and quote requests coming in.' },
+  { kind: 'salon', title: 'Hair, beauty & wellbeing', text: 'Show off your treatments and prices, and make booking easy.' },
+] as const;
+
 const steps = [
-  { n: '01', title: 'Quick chat', text: 'We talk about your business, your customers and what you need the site to do.' },
-  { n: '02', title: 'Design & build', text: 'We design and build your site, sharing previews so you can give feedback as we go.' },
-  { n: '03', title: 'Launch & grow', text: 'Your site goes live on your domain. We can keep it updated so you never have to think about it.' },
+  { n: '1', title: 'Quick chat', text: 'We talk about your business, your customers and what you need the site to do.' },
+  { n: '2', title: 'Design & build', text: 'We design and build your site, sharing previews so you can give feedback as we go.' },
+  { n: '3', title: 'Launch & grow', text: 'Your site goes live on your domain. We can keep it updated so you never have to think about it.' },
 ];
 ---
 
@@ -34,47 +42,31 @@ const steps = [
 >
   <!-- Hero -->
   <section class="hero">
-    <div class="backdrop" aria-hidden="true"></div>
     <div class="container hero-grid">
       <div class="hero-copy">
-        <p class="pill"><span class="dot"></span> Web design in {SITE.location}</p>
+        <p class="eyebrow">Web design in {SITE.location}</p>
         <h1>Websites that win <span class="accent">local customers.</span></h1>
         <p class="lead">
-          Veniso builds fast, affordable, great-looking websites for small businesses in Berkhamsted and nearby — so the people searching for you actually find you.
+          Veniso builds fast, affordable websites for small businesses in Berkhamsted and nearby, so the people searching for you actually find you.
         </p>
         <div class="actions">
           <a href="/contact/" class="btn btn-primary btn-lg">
             Get a free quote
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           </a>
-          <a href="/services/" class="btn btn-ghost btn-lg">See services</a>
+          <a href="/work/" class="btn btn-ghost btn-lg">See examples</a>
         </div>
       </div>
 
-      <!-- Decorative browser mock showing performance scores -->
-      <div class="mock" aria-hidden="true">
-        <div class="mock-bar"><i></i><i></i><i></i><span>yourbusiness.co.uk</span></div>
-        <div class="mock-body">
-          <div class="mock-hero">
-            <div class="ln w60"></div>
-            <div class="ln w40"></div>
-            <div class="mock-btn"></div>
-          </div>
-          <div class="scores">
-            {['Performance', 'Accessibility', 'SEO'].map((label) => (
-              <div class="score">
-                <div class="ring"><span>100</span></div>
-                <small>{label}</small>
-              </div>
-            ))}
-          </div>
-        </div>
+      <div class="devices">
+        <Mockup kind="cafe" class="laptop" />
+        <Mockup kind="trades" device="phone" class="mobile" />
       </div>
     </div>
   </section>
 
   <!-- Benefits -->
-  <section class="section">
+  <section class="section section-alt">
     <div class="container">
       <div class="section-head">
         <p class="eyebrow">Why Veniso</p>
@@ -94,12 +86,60 @@ const steps = [
     </div>
   </section>
 
+  <!-- Example designs -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Example designs</p>
+        <h2>Made for businesses like yours.</h2>
+        <p class="lead">Every site is designed around what your customers need to find, from menus to call buttons to booking.</p>
+      </div>
+      <div class="grid grid-3 examples">
+        {examples.map((e) => (
+          <article class="example">
+            <Mockup kind={e.kind} />
+            <h3>{e.title}</h3>
+            <p>{e.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section class="section section-alt">
+    <div class="container about">
+      <div class="about-pic">
+        <Photo name="about" alt="Veniso, web design in Berkhamsted">
+          <div class="about-fallback">
+            <Mockup kind="salon" device="phone" />
+          </div>
+        </Photo>
+      </div>
+      <div class="about-copy">
+        <p class="eyebrow">About Veniso</p>
+        <h2>A local web designer, not a faceless agency.</h2>
+        <p>
+          Veniso is a web design service based in Berkhamsted, set up to help small local businesses look professional online: cafés, trades, salons, shops and everyone in between.
+        </p>
+        <p>
+          We keep things simple. You get a clear, fixed price, a fast website that works perfectly on phones, and a real person to talk to. We handle the technical side, from your domain to your Google listing, so you can get on with running your business.
+        </p>
+        <ul class="ticks">
+          <li>Based locally in {SITE.location}</li>
+          <li>Plain English, no jargon</li>
+          <li>Your website and domain belong to you</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
   <!-- How it works -->
-  <section class="section steps-section">
+  <section class="section">
     <div class="container">
       <div class="section-head">
         <p class="eyebrow">How it works</p>
-        <h2>From first chat to live site, without the hassle.</h2>
+        <h2>Three simple steps.</h2>
       </div>
       <ol class="steps">
         {steps.map((s) => (
@@ -118,36 +158,11 @@ const steps = [
 
 <style>
   /* Hero */
-  .hero {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    padding-block: clamp(3.5rem, 9vw, 7rem) clamp(3rem, 8vw, 6rem);
-  }
+  .hero { padding-block: clamp(3rem, 8vw, 6rem) clamp(3rem, 8vw, 5.5rem); overflow: hidden; }
   .hero-grid { display: grid; gap: 3.5rem; align-items: center; }
+  .hero-grid > * { min-width: 0; }
   @media (min-width: 960px) {
-    .hero-grid { grid-template-columns: 1.15fr 0.85fr; }
-  }
-  .pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    padding: 0.4rem 0.9rem 0.4rem 0.7rem;
-    margin-bottom: 1.75rem;
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--ink);
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    box-shadow: var(--shadow-sm);
-  }
-  .dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 0 4px var(--accent-soft);
+    .hero-grid { grid-template-columns: 1fr 1fr; gap: 4rem; }
   }
   .hero h1 { max-width: 12ch; }
   .hero .lead { margin-top: 1.5rem; }
@@ -156,86 +171,54 @@ const steps = [
     .actions .btn { width: 100%; }
   }
 
-  /* Browser mock */
-  .mock {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-lg);
-    overflow: hidden;
-    transform: rotate(1.5deg);
-    max-width: 30rem;
-    width: 100%;
-    justify-self: center;
-  }
-  .mock-bar {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 0.8rem 1rem;
-    border-bottom: 1px solid var(--line);
-    background: #f6f6f8;
-  }
-  .mock-bar i { width: 10px; height: 10px; border-radius: 50%; background: #dcdce3; }
-  .mock-bar span {
-    margin-left: 0.75rem;
-    flex: 1;
-    font-size: 0.75rem;
-    color: var(--muted);
-    background: #fff;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    padding: 0.2rem 0.75rem;
-  }
-  .mock-body { padding: 1.5rem; display: grid; gap: 1.5rem; }
-  .mock-hero {
-    padding: 1.5rem;
-    border-radius: 12px;
-    background: linear-gradient(135deg, var(--accent-soft), #fff);
-    display: grid;
-    gap: 0.6rem;
-  }
-  .ln { height: 12px; border-radius: 6px; background: rgb(13 13 20 / 0.12); }
-  .w60 { width: 70%; height: 16px; background: rgb(13 13 20 / 0.75); }
-  .w40 { width: 45%; }
-  .mock-btn { width: 6.5rem; height: 28px; border-radius: 999px; background: var(--accent); margin-top: 0.5rem; }
-  .scores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; text-align: center; }
-  .score small { display: block; margin-top: 0.5rem; font-size: 0.75rem; color: var(--muted); }
-  .ring {
-    width: 4rem;
-    height: 4rem;
-    margin-inline: auto;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    background:
-      radial-gradient(closest-side, #fff 80%, transparent 81%),
-      conic-gradient(#12b76a 100%, #e6f6ee 0);
-    color: #0a8a50;
-    font-weight: 700;
-    font-size: 1.05rem;
+  /* Laptop + phone pictures */
+  .devices { position: relative; padding: 0 0 2.5rem 0; max-width: 36rem; width: 100%; justify-self: center; }
+  .devices :global(.laptop) { width: 88%; }
+  .devices :global(.mobile) {
+    position: absolute; right: 0; bottom: 0;
+    width: 34%; max-width: 11rem;
   }
 
+  /* Example designs */
+  .example h3 { margin-top: 1.5rem; margin-bottom: 0.4rem; }
+  .example p { color: var(--muted); }
+
+  /* About */
+  .about { display: grid; gap: 3rem; align-items: center; }
+  .about > * { min-width: 0; }
+  @media (min-width: 900px) {
+    .about { grid-template-columns: 0.9fr 1.1fr; gap: 5rem; }
+  }
+  .about-fallback {
+    display: grid; place-items: center;
+    aspect-ratio: 4 / 3.4;
+    padding: 2rem;
+    border-radius: var(--radius);
+    background: var(--ink);
+  }
+  .about-fallback :global(.mockup) { width: 52%; }
+  .about-copy h2 { margin-bottom: 1.25rem; }
+  .about-copy p + p { margin-top: 1rem; }
+  .about-copy .ticks { margin-top: 1.75rem; }
+
   /* Steps */
-  .steps-section { background: var(--surface); border-block: 1px solid var(--line); }
   .steps {
     list-style: none;
     padding: 0;
     display: grid;
     gap: 2.5rem;
-    counter-reset: step;
   }
   @media (min-width: 760px) {
     .steps { grid-template-columns: repeat(3, 1fr); gap: 2rem; }
   }
   .steps li { border-top: 2px solid var(--ink); padding-top: 1.5rem; }
   .steps .n {
-    display: block;
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--accent);
-    margin-bottom: 0.75rem;
-    font-variant-numeric: tabular-nums;
+    display: grid; place-items: center;
+    width: 2.25rem; height: 2.25rem;
+    border-radius: 50%;
+    background: var(--ink); color: #fff;
+    font-weight: 700;
+    margin-bottom: 1rem;
   }
   .steps h3 { margin-bottom: 0.5rem; }
   .steps p { color: var(--muted); }

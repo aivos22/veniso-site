@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import CtaBand from '../components/CtaBand.astro';
+import Mockup from '../components/Mockup.astro';
 
 // Edit services here. To show a price, set e.g. price: 'From £495'.
 const services = [
@@ -67,10 +68,13 @@ const faqs = [
 >
   <section class="page-hero">
     <div class="backdrop" aria-hidden="true"></div>
-    <div class="container">
+    <div class="container hero-split">
+      <div>
       <p class="eyebrow">Services</p>
       <h1>Simple services. Serious results.</h1>
       <p class="lead">Everything you need to look professional online and get found by local customers — without the jargon or the agency price tag.</p>
+      </div>
+      <div class="hero-pic"><Mockup kind="trades" /></div>
     </div>
   </section>
 
@@ -117,6 +121,10 @@ const faqs = [
 </Base>
 
 <style>
+  .hero-split { display: grid; gap: 3rem; align-items: center; }
+  .hero-split > * { min-width: 0; }
+  .hero-pic { max-width: 30rem; width: 100%; justify-self: center; }
+  @media (min-width: 960px) { .hero-split { grid-template-columns: 1.1fr 0.9fr; } }
   .services-section { padding-top: 0; }
   .services { align-items: stretch; }
   .service { position: relative; display: flex; flex-direction: column; }
