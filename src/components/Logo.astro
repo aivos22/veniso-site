@@ -1,0 +1,24 @@
+---
+// Veniso wordmark: a violet "V" tile + the name. Pure SVG/text, no image file.
+interface Props { light?: boolean }
+const { light = false } = Astro.props;
+---
+
+<span class:list={['logo', { light }]}>
+  <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+    <rect width="32" height="32" rx="9" fill="var(--accent)" />
+    <path d="M9 10l7 13 7-13" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+  <span class="word">veniso</span>
+</span>
+
+<style>
+  .logo { display: inline-flex; align-items: center; gap: 0.6rem; }
+  .word {
+    font-weight: 700;
+    font-size: 1.3rem;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+  }
+  .light .word { color: #fff; }
+</style>

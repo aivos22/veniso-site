@@ -1,0 +1,142 @@
+---
+import Base from '../layouts/Base.astro';
+import CtaBand from '../components/CtaBand.astro';
+
+// ─────────────────────────────────────────────────────────────
+// Your portfolio. Fill these in as projects go live.
+// - image: put a screenshot in /public/work/ (e.g. 'bakery.webp')
+//   and set image: '/work/bakery.webp'. Leave '' for the placeholder.
+// - url:   the live site, or '' to hide the "Visit site" link.
+// ─────────────────────────────────────────────────────────────
+const projects = [
+  {
+    title: 'Project coming soon',
+    category: 'Café & restaurant',
+    description: 'A fresh, mobile-first site with menu, opening times and table bookings.',
+    image: '',
+    url: '',
+    hue: 255,
+  },
+  {
+    title: 'Project coming soon',
+    category: 'Trades & home services',
+    description: 'A fast site built to generate calls and quote requests from local searches.',
+    image: '',
+    url: '',
+    hue: 200,
+  },
+  {
+    title: 'Project coming soon',
+    category: 'Health & beauty',
+    description: 'An elegant site showcasing treatments, prices and online booking.',
+    image: '',
+    url: '',
+    hue: 320,
+  },
+];
+---
+
+<Base
+  title="Our Work | Websites for Local Businesses | Veniso"
+  description="Recent website projects by Veniso for small businesses in Berkhamsted and the surrounding area."
+>
+  <section class="page-hero">
+    <div class="backdrop" aria-hidden="true"></div>
+    <div class="container">
+      <p class="eyebrow">Work</p>
+      <h1>Recent projects.</h1>
+      <p class="lead">A selection of websites built for local businesses. New case studies are on the way.</p>
+    </div>
+  </section>
+
+  <section class="section work-section">
+    <div class="container">
+      <div class="grid grid-3">
+        {projects.map((p) => (
+          <article class="project">
+            <div class="thumb" style={`--h:${p.hue}`}>
+              {p.image ? (
+                <img src={p.image} alt={`${p.title} website screenshot`} loading="lazy" decoding="async" width="800" height="600" />
+              ) : (
+                <div class="placeholder" aria-hidden="true">
+                  <div class="frame">
+                    <div class="b"></div>
+                    <div class="l l1"></div>
+                    <div class="l l2"></div>
+                    <div class="c"></div>
+                  </div>
+                </div>
+              )}
+            </div>
+            <div class="info">
+              <p class="cat">{p.category}</p>
+              <h2>{p.title}</h2>
+              <p class="desc">{p.description}</p>
+              {p.url && (
+                <a class="visit" href={p.url} target="_blank" rel="noopener">Visit site →</a>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand title="Your business could be next." />
+</Base>
+
+<style>
+  .work-section { padding-top: 0; }
+  .project {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: transform 0.25s, box-shadow 0.25s;
+  }
+  .project:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+  .thumb {
+    aspect-ratio: 4 / 3;
+    background:
+      radial-gradient(80% 80% at 100% 0%, hsl(var(--h) 90% 70% / 0.55), transparent 70%),
+      linear-gradient(135deg, hsl(var(--h) 80% 96%), hsl(var(--h) 60% 88%));
+    overflow: hidden;
+  }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .placeholder { height: 100%; display: grid; place-items: end center; padding: 2rem 2rem 0; }
+  .frame {
+    width: 100%;
+    height: 82%;
+    background: #fff;
+    border-radius: 12px 12px 0 0;
+    box-shadow: var(--shadow-lg);
+    padding: 1.25rem;
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+    transition: transform 0.35s;
+  }
+  .project:hover .frame { transform: translateY(-6px); }
+  .frame .b { height: 10px; width: 30%; border-radius: 5px; background: hsl(var(--h) 70% 55%); margin-bottom: 0.6rem; }
+  .frame .l { height: 12px; border-radius: 6px; background: rgb(13 13 20 / 0.1); }
+  .frame .l1 { width: 80%; height: 16px; background: rgb(13 13 20 / 0.7); }
+  .frame .l2 { width: 55%; }
+  .frame .c { height: 3.5rem; border-radius: 8px; background: hsl(var(--h) 70% 96%); margin-top: 0.6rem; }
+  .info { padding: 1.5rem 1.75rem 1.75rem; }
+  .cat {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 0.4rem;
+  }
+  .info h2 { font-size: 1.25rem; letter-spacing: -0.02em; margin-bottom: 0.5rem; }
+  .desc { color: var(--muted); font-size: 0.975rem; }
+  .visit {
+    display: inline-block;
+    margin-top: 1rem;
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .visit:hover { color: var(--accent); }
+</style>

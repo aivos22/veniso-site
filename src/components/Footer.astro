@@ -1,0 +1,77 @@
+---
+// Site footer: brand, quick links, contact and areas served (good for local SEO).
+import { NAV, SITE } from '../config';
+import Logo from './Logo.astro';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container cols">
+    <div class="about">
+      <Logo light />
+      <p>Fast, affordable, great-looking websites for small local businesses in and around {SITE.location}.</p>
+    </div>
+
+    <div>
+      <h2>Pages</h2>
+      <ul>
+        {NAV.map(({ href, label }) => <li><a href={href}>{label}</a></li>)}
+      </ul>
+    </div>
+
+    <div>
+      <h2>Get in touch</h2>
+      <ul>
+        <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+        <li><a href="/contact/">Request a free quote</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h2>Areas we cover</h2>
+      <p class="areas">{SITE.areas.join(' · ')}</p>
+    </div>
+  </div>
+
+  <div class="container legal">
+    <p>© {year} {SITE.name}. All rights reserved.</p>
+    <p>Built for speed — no bloat, no tracking.</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--ink);
+    color: rgb(255 255 255 / 0.62);
+    padding-top: clamp(3.5rem, 8vw, 5rem);
+    font-size: 0.9375rem;
+  }
+  .cols { display: grid; gap: 2.5rem; }
+  @media (min-width: 760px) {
+    .cols { grid-template-columns: 1.6fr 1fr 1.2fr 1.2fr; }
+  }
+  .about p { margin-top: 1rem; max-width: 22rem; }
+  h2 {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fff;
+    margin-bottom: 1rem;
+  }
+  ul { list-style: none; padding: 0; display: grid; gap: 0.6rem; }
+  a { text-decoration: none; transition: color 0.2s; }
+  a:hover { color: #fff; }
+  .areas { line-height: 1.9; }
+  .legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    margin-top: clamp(3rem, 6vw, 4rem);
+    padding-block: 1.5rem;
+    border-top: 1px solid rgb(255 255 255 / 0.1);
+    font-size: 0.875rem;
+    color: rgb(255 255 255 / 0.45);
+  }
+</style>
