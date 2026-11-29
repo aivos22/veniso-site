@@ -3,7 +3,9 @@
 // Fictional businesses, clearly labelled as demos and hidden from Google.
 // Content lives in src/data/demos.ts.
 import '@fontsource-variable/inter';
+import { Image } from 'astro:assets';
 import { DEMOS, type Demo } from '../../data/demos';
+import { demoPhoto, DEMO_PHOTO_ALT } from '../../data/demoPhotos';
 
 export function getStaticPaths() {
   return DEMOS.map((demo) => ({ params: { slug: demo.slug }, props: { demo } }));
@@ -16,7 +18,10 @@ const vars = [
   `--accent:${t.accent}`, `--accent-ink:${t.accentInk}`, `--pic-from:${t.picFrom}`, `--pic-to:${t.picTo}`,
   `--display:${t.font === 'serif' ? "Georgia, 'Iowan Old Style', 'Times New Roman', serif" : "'Inter Variable', system-ui, sans-serif"}`,
 ].join(';');
-const quoteHref = `/contact/?type=${encodeURIComponent(demo.businessType)}`;
+const heroPhoto = demoPhoto(demo.slug, 'hero');
+const aboutPhoto = demoPhoto(demo.slug, 'about');
+const alt = DEMO_PHOTO_ALT[demo.slug];
+const quoteHref =`/contact/?type=${encodeURIComponent(demo.businessType)}`;
 const title = `${demo.name}: demo ${demo.category.toLowerCase()} website | Veniso`;
 ---
 
@@ -34,7 +39,7 @@ const title = `${demo.name}: demo ${demo.category.toLowerCase()} website | Venis
   </head>
   <body style={vars}>
     <div class="demo-bar" role="note">
-      <p><strong>Demo website by Veniso.</strong> {demo.name} is a fictional business.</p>
+      <p><strong>Demo website by Veniso.</strong> {demo.name} is a fictional business{heroPhoto ? ' and the photos are AI-generated' : ''}.</p>
       <div class="demo-links">
         <a href="/#work">← Back to Veniso</a>
         <a href={quoteHref} class="demo-cta">Get a site like this</a>
@@ -64,9 +69,15 @@ const title = `${demo.name}: demo ${demo.category.toLowerCase()} website | Venis
               <a href={p.phoneHref} class="btn btn-lg btn-line">Call {p.phone}</a>
             </div>
           </div>
-          <div class="pic" role="img" aria-label={`Illustration for ${demo.name}`}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={demo.icon} />
-          </div>
+          {heroPhoto ? (
+            <figure class="photo hero-photo">
+              <Image src={heroPhoto} alt={alt.hero} widths={[480, 760, 1100]} sizes="(min-width: 900px) 520px, 100vw" loading="eager" fetchpriority="high" />
+            </figure>
+          ) : (
+            <div class="pic" role="img" aria-label={`Illustration for ${demo.name}`}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={demo.icon} />
+            </div>
+          )}
         </div>
       </section>
 
@@ -95,9 +106,15 @@ const title = `${demo.name}: demo ${demo.category.toLowerCase()} website | Venis
 
       <section id="about" class="section alt">
         <div class="wrap about">
-          <div class="pic small" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" set:html={demo.icon} />
-          </div>
+          {aboutPhoto ? (
+            <figure class="photo about-photo">
+              <Image src={aboutPhoto} alt={alt.about} widths={[360, 640]} sizes="(min-width: 760px) 360px, 100vw" />
+            </figure>
+          ) : (
+            <div class="pic small" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" set:html={demo.icon} />
+            </div>
+          )}
           <div>
             <h2 class="title">About {demo.name}</h2>
             <p class="sub">{p.about}</p>
@@ -220,6 +237,11 @@ const title = `${demo.name}: demo ${demo.category.toLowerCase()} website | Venis
   }
   .pic svg { width: 34%; height: 34%; }
   .pic.small { aspect-ratio: 1; max-width: 20rem; width: 100%; }
+
+  .photo { border-radius: 22px; overflow: hidden; background: var(--surface); box-shadow: 0 24px 50px -24px rgb(0 0 0 / 0.35); }
+  .photo img { width: 100%; height: 100%; object-fit: cover; }
+  .hero-photo { aspect-ratio: 5 / 4; }
+  .about-photo { aspect-ratio: 4 / 5; max-width: 22rem; width: 100%; }
 
   .strip { border-block: 1px solid rgb(0 0 0 / 0.08); background: var(--surface); }
   .highlights { display: grid; gap: 1.5rem; padding-block: 2rem; }
