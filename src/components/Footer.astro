@@ -1,41 +1,53 @@
 ---
-// Site footer: brand, quick links, contact and areas served (good for local SEO).
+// Site footer: brand, pages, services, contact and areas served (good for local SEO).
 import { NAV, SITE } from '../config';
 import Logo from './Logo.astro';
 const year = new Date().getFullYear();
+
+const services = [
+  { href: '/services/#website-build', label: 'Website design' },
+  { href: '/services/#care-plan', label: 'Monthly care plan' },
+  { href: '/services/#google-business-profile', label: 'Google Business Profile' },
+  { href: '/#pricing', label: 'Pricing' },
+];
 ---
 
 <footer class="site-footer">
   <div class="container cols">
     <div class="about">
-      <Logo light />
-      <p>Fast, affordable, great-looking websites for small local businesses in and around {SITE.location}.</p>
+      <a href="/" aria-label="Veniso home"><Logo light /></a>
+      <p>Fast, professional websites for small and local businesses in and around {SITE.location}.</p>
+      <a href="/contact/" class="btn btn-light">Get a free quote</a>
     </div>
 
-    <div>
+    <nav aria-label="Footer: pages">
       <h2>Pages</h2>
       <ul>
         {NAV.map(({ href, label }) => <li><a href={href}>{label}</a></li>)}
       </ul>
-    </div>
+    </nav>
+
+    <nav aria-label="Footer: services">
+      <h2>Services</h2>
+      <ul>
+        {services.map(({ href, label }) => <li><a href={href}>{label}</a></li>)}
+      </ul>
+    </nav>
 
     <div>
-      <h2>Get in touch</h2>
+      <h2>Contact</h2>
       <ul>
         <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
-        <li><a href="/contact/">Request a free quote</a></li>
+        {SITE.phone && <li><a href={SITE.phoneHref}>{SITE.phone}</a></li>}
+        <li>{SITE.location}</li>
       </ul>
-    </div>
-
-    <div>
-      <h2>Areas we cover</h2>
-      <p class="areas">{SITE.areas.join(' · ')}</p>
+      <p class="areas">Covering {SITE.areas.join(', ')}.</p>
     </div>
   </div>
 
   <div class="container legal">
     <p>© {year} {SITE.name}. All rights reserved.</p>
-    <p>Built for speed — no bloat, no tracking.</p>
+    <p><a href="/privacy/">Privacy policy</a></p>
   </div>
 </footer>
 
@@ -44,13 +56,13 @@ const year = new Date().getFullYear();
     background: var(--ink);
     color: rgb(255 255 255 / 0.75);
     padding-top: clamp(3.5rem, 8vw, 5rem);
-    font-size: 0.9375rem;
+    font-size: 0.95rem;
   }
   .cols { display: grid; gap: 2.5rem; }
-  @media (min-width: 760px) {
-    .cols { grid-template-columns: 1.6fr 1fr 1.2fr 1.2fr; }
-  }
-  .about p { margin-top: 1rem; max-width: 22rem; }
+  @media (min-width: 640px) { .cols { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 960px) { .cols { grid-template-columns: 1.6fr 1fr 1.1fr 1.4fr; } }
+  .about > a:first-child { display: inline-block; text-decoration: none; }
+  .about p { margin: 1rem 0 1.5rem; max-width: 22rem; }
   h2 {
     font-size: 0.8125rem;
     font-weight: 600;
@@ -60,9 +72,9 @@ const year = new Date().getFullYear();
     margin-bottom: 1rem;
   }
   ul { list-style: none; padding: 0; display: grid; gap: 0.6rem; }
-  a { text-decoration: none; transition: color 0.2s; }
-  a:hover { color: #fff; }
-  .areas { line-height: 1.9; }
+  a { text-decoration: none; transition: color 0.2s; overflow-wrap: anywhere; }
+  ul a:hover, .legal a:hover { color: #fff; text-decoration: underline; }
+  .areas { margin-top: 1rem; font-size: 0.875rem; color: rgb(255 255 255 / 0.6); }
   .legal {
     display: flex;
     flex-wrap: wrap;
@@ -70,7 +82,7 @@ const year = new Date().getFullYear();
     gap: 0.5rem 2rem;
     margin-top: clamp(3rem, 6vw, 4rem);
     padding-block: 1.5rem;
-    border-top: 1px solid rgb(255 255 255 / 0.1);
+    border-top: 1px solid rgb(255 255 255 / 0.12);
     font-size: 0.875rem;
     color: rgb(255 255 255 / 0.6);
   }

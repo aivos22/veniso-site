@@ -2,79 +2,136 @@
 import Base from '../layouts/Base.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Mockup from '../components/Mockup.astro';
-import Photo from '../components/Photo.astro';
+import Portfolio from '../components/Portfolio.astro';
 import { SITE } from '../config';
+import { PLANS } from '../data/pricing';
+import { TESTIMONIALS } from '../data/testimonials';
 
-const benefits = [
-  {
-    title: 'Fast',
-    text: 'Pages load in a blink. Faster sites rank higher on Google and keep visitors from leaving for a competitor.',
-    icon: '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>',
-  },
-  {
-    title: 'Mobile-friendly',
-    text: 'Most customers find you on their phone. Every site is designed for small screens first, then scaled up.',
-    icon: '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',
-  },
-  {
-    title: 'Affordable',
-    text: 'Clear, fixed prices with no surprises. A professional website without the big-agency price tag.',
-    icon: '<path d="M12 2v20M17 6.5C17 4.6 14.8 3.5 12 3.5S7 4.8 7 7s2.2 3.2 5 3.8 5 1.8 5 4.2-2.2 3.5-5 3.5-5-1.2-5-3.3"/>',
-  },
+const arrow = '<path d="M5 12h14M13 6l6 6-6 6" />';
+
+const trust = [
+  { label: 'Designed for local businesses', icon: '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>' },
+  { label: 'Mobile-first development', icon: '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>' },
+  { label: 'Transparent pricing', icon: '<path d="M3 12V4h8l10 10-8 8L3 12Z"/><circle cx="7.5" cy="8" r="1.5"/>' },
+  { label: 'Personal service', icon: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>' },
 ];
 
-const examples = [
-  { kind: 'cafe', title: 'Cafés & restaurants', text: 'Menu, opening times and directions, right where hungry customers look.' },
-  { kind: 'trades', title: 'Trades & home services', text: 'Built to get the phone ringing and quote requests coming in.' },
-  { kind: 'salon', title: 'Hair, beauty & wellbeing', text: 'Show off your treatments and prices, and make booking easy.' },
-] as const;
+const services = [
+  { title: 'Custom Website Design', text: 'A professional website tailored to your business, your customers and your brand. No off-the-shelf templates.', icon: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/>' },
+  { title: 'Mobile Optimisation', text: 'Your site works beautifully on phones, tablets and desktops, so no customer gets a clunky experience.', icon: '<rect x="2" y="5" width="13" height="10" rx="2"/><rect x="15" y="8" width="7" height="13" rx="2"/><path d="M6 19h6"/>' },
+  { title: 'SEO Foundations', text: 'Clean code, clear page titles and local search essentials to help customers find you on Google.', icon: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>' },
+  { title: 'Enquiry Generation', text: 'Clear calls to action, simple contact forms and click-to-call buttons that turn visitors into enquiries.', icon: '<path d="M4 5h16v11H8l-4 4V5Z"/><path d="M8 9.5h8M8 12.5h5"/>' },
+];
+
+const benefits = [
+  { title: 'Fast', text: 'Lightweight, optimised websites that load quickly, so visitors stay and Google takes notice.', icon: '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>' },
+  { title: 'Mobile-friendly', text: 'Designed for smaller screens first, because that is where most local customers find you.', icon: '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>' },
+  { title: 'Affordable', text: 'Clear pricing without expensive agency fees. You know the cost before any work starts.', icon: '<path d="M12 2v20M17 6.5C17 4.6 14.8 3.5 12 3.5S7 4.8 7 7s2.2 3.2 5 3.8 5 1.8 5 4.2-2.2 3.5-5 3.5-5-1.2-5-3.3"/>' },
+];
 
 const steps = [
-  { n: '1', title: 'Quick chat', text: 'We talk about your business, your customers and what you need the site to do.' },
-  { n: '2', title: 'Design & build', text: 'We design and build your site, sharing previews so you can give feedback as we go.' },
-  { n: '3', title: 'Launch & grow', text: 'Your site goes live on your domain. We can keep it updated so you never have to think about it.' },
+  { title: 'Tell us about your business', text: 'A quick chat or a few details in the quote form: what you do, who your customers are and what you need.' },
+  { title: 'We design your website', text: 'We plan, design and build your site around your business, and share a preview as we go.' },
+  { title: 'Review and refine', text: 'You tell us what you think, and we fine-tune the details until you are happy with it.' },
+  { title: 'Launch!', text: 'Your new website goes live on your domain, ready for customers to find you.' },
+];
+
+const promises = [
+  { title: 'A real person to talk to', text: 'You deal directly with the person designing your website, not a ticket system or a sales team.' },
+  { title: 'Plain English, always', text: 'No jargon. We explain your options clearly so you can make good decisions for your business.' },
+  { title: 'Support after launch', text: 'Need a change or an update? We are a message away, and care plans are available if you want us to handle it all.' },
 ];
 ---
 
 <Base
   title="Veniso | Web Design for Small Businesses in Berkhamsted"
-  description="Fast, affordable, great-looking websites for small local businesses in Berkhamsted, Tring, Hemel Hempstead and nearby. Get a free, no-obligation quote."
+  description="Veniso designs fast, professional websites for small businesses in Berkhamsted, Tring, Hemel Hempstead and nearby. Get a free, no-obligation quote."
 >
-  <!-- Hero -->
+  <!-- B. Hero -->
   <section class="hero">
     <div class="container hero-grid">
       <div class="hero-copy">
-        <p class="eyebrow">Web design in {SITE.location}</p>
-        <h1>Websites that win <span class="accent">local customers.</span></h1>
+        <p class="location">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+          {SITE.location}
+        </p>
+        <h1>A better website. <span class="soft">More local customers.</span></h1>
         <p class="lead">
-          Veniso builds fast, affordable websites for small businesses in Berkhamsted and nearby, so the people searching for you actually find you.
+          Veniso designs fast, professional websites for small businesses in Berkhamsted and surrounding areas. Get a website that looks great, builds trust and turns visitors into enquiries.
         </p>
         <div class="actions">
           <a href="/contact/" class="btn btn-primary btn-lg">
             Get a free quote
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={arrow} />
           </a>
-          <a href="/work/" class="btn btn-ghost btn-lg">See examples</a>
+          <a href="#work" class="btn btn-ghost btn-lg">See our work</a>
         </div>
       </div>
 
       <div class="devices">
-        <Mockup kind="cafe" class="laptop" />
-        <Mockup kind="trades" device="phone" class="mobile" />
+        <Mockup kind="cafe" device="laptop" mono class="laptop" />
+        <Mockup kind="salon" device="phone" mono class="mobile" />
       </div>
     </div>
   </section>
 
-  <!-- Benefits -->
-  <section class="section section-alt">
+  <!-- C. Trust indicators -->
+  <section class="trust" aria-label="Why local businesses choose Veniso">
+    <ul class="container trust-list">
+      {trust.map((t) => (
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={t.icon} />
+          {t.label}
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- D. Services -->
+  <section class="section" id="services">
     <div class="container">
-      <div class="section-head">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">What we do</p>
+        <h2>Everything you need to stand out online.</h2>
+      </div>
+      <div class="services">
+        {services.map((s, i) => (
+          <article class="service" data-reveal style={`--d:${i * 70}ms`}>
+            <span class="num">0{i + 1}</span>
+            <div class="icon-chip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={s.icon} />
+            </div>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </article>
+        ))}
+      </div>
+      <p class="more" data-reveal><a href="/services/">See our services and care plans →</a></p>
+    </div>
+  </section>
+
+  <!-- E. Portfolio -->
+  <section class="section section-alt" id="work">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">Example designs</p>
+        <h2>Made for businesses like yours.</h2>
+        <p class="lead">Every business needs something different from its website. Here is how we would approach three of them. Open each one to explore the full demo site.</p>
+      </div>
+      <Portfolio />
+    </div>
+  </section>
+
+  <!-- F. Why Veniso -->
+  <section class="section">
+    <div class="container why">
+      <div class="section-head" data-reveal>
         <p class="eyebrow">Why Veniso</p>
         <h2>Everything a local business website should be.</h2>
       </div>
       <div class="grid grid-3">
-        {benefits.map((b) => (
-          <article class="card">
+        {benefits.map((b, i) => (
+          <article class="card" data-reveal style={`--d:${i * 70}ms`}>
             <div class="icon-chip">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={b.icon} />
             </div>
@@ -86,65 +143,50 @@ const steps = [
     </div>
   </section>
 
-  <!-- Example designs -->
-  <section class="section">
+  <!-- G. Pricing -->
+  <section class="section section-alt" id="pricing">
     <div class="container">
-      <div class="section-head">
-        <p class="eyebrow">Example designs</p>
-        <h2>Made for businesses like yours.</h2>
-        <p class="lead">Every site is designed around what your customers need to find, from menus to call buttons to booking.</p>
+      <div class="section-head center" data-reveal>
+        <p class="eyebrow">Pricing</p>
+        <h2>Simple, transparent packages.</h2>
+        <p class="lead">Pick a starting point. Every quote is fixed and agreed before any work begins.</p>
       </div>
-      <div class="grid grid-3 examples">
-        {examples.map((e) => (
-          <article class="example">
-            <Mockup kind={e.kind} />
-            <h3>{e.title}</h3>
-            <p>{e.text}</p>
+      <div class="plans">
+        {PLANS.map((p, i) => (
+          <article class:list={['plan', { featured: p.featured }]} data-reveal style={`--d:${i * 70}ms`}>
+            {p.featured && <span class="badge">Most popular</span>}
+            <h3>{p.name}</h3>
+            <p class="for">{p.for}</p>
+            <p class="price">{p.price} <small>{p.priceNote}</small></p>
+            <dl class="facts">
+              <div><dt>Pages</dt><dd>{p.pages}</dd></div>
+              <div><dt>Revisions</dt><dd>{p.revisions}</dd></div>
+              <div><dt>Delivery</dt><dd>{p.delivery}</dd></div>
+            </dl>
+            <ul class="ticks">
+              {p.features.map((f) => <li>{f}</li>)}
+            </ul>
+            <a href={`/contact/?plan=${p.id}`} class:list={['btn', p.featured ? 'btn-primary' : 'btn-ghost']}>
+              Request a quote<span class="visually-hidden"> for the {p.name} package</span>
+            </a>
           </article>
         ))}
       </div>
+      <p class="plans-note" data-reveal>Every business is different, so projects can also be quoted individually. <a href="/contact/">Tell us what you need.</a></p>
     </div>
   </section>
 
-  <!-- About -->
-  <section class="section section-alt">
-    <div class="container about">
-      <div class="about-pic">
-        <Photo name="about" alt="Veniso, web design in Berkhamsted">
-          <div class="about-fallback">
-            <Mockup kind="salon" device="phone" />
-          </div>
-        </Photo>
-      </div>
-      <div class="about-copy">
-        <p class="eyebrow">About Veniso</p>
-        <h2>A local web designer, not a faceless agency.</h2>
-        <p>
-          Veniso is a web design service based in Berkhamsted, set up to help small local businesses look professional online: cafés, trades, salons, shops and everyone in between.
-        </p>
-        <p>
-          We keep things simple. You get a clear, fixed price, a fast website that works perfectly on phones, and a real person to talk to. We handle the technical side, from your domain to your Google listing, so you can get on with running your business.
-        </p>
-        <ul class="ticks">
-          <li>Based locally in {SITE.location}</li>
-          <li>Plain English, no jargon</li>
-          <li>Your website and domain belong to you</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- How it works -->
+  <!-- H. How it works -->
   <section class="section">
     <div class="container">
-      <div class="section-head">
+      <div class="section-head" data-reveal>
         <p class="eyebrow">How it works</p>
-        <h2>Three simple steps.</h2>
+        <h2>Getting online is simple.</h2>
       </div>
       <ol class="steps">
-        {steps.map((s) => (
-          <li>
-            <span class="n">{s.n}</span>
+        {steps.map((s, i) => (
+          <li data-reveal style={`--d:${i * 90}ms`}>
+            <span class="n" aria-hidden="true">{i + 1}</span>
             <h3>{s.title}</h3>
             <p>{s.text}</p>
           </li>
@@ -153,73 +195,169 @@ const steps = [
     </div>
   </section>
 
-  <CtaBand />
+  <!-- I. Testimonials (or what to expect, until there are real ones) -->
+  <section class="section section-alt">
+    <div class="container">
+      {TESTIMONIALS.length > 0 ? (
+        <>
+          <div class="section-head" data-reveal>
+            <p class="eyebrow">Kind words</p>
+            <h2>What our clients say.</h2>
+          </div>
+          <div class="grid grid-3">
+            {TESTIMONIALS.map((t) => (
+              <figure class="quote" data-reveal>
+                <blockquote><p>“{t.quote}”</p></blockquote>
+                <figcaption><strong>{t.name}</strong><span>{t.business}</span></figcaption>
+              </figure>
+            ))}
+          </div>
+        </>
+      ) : (
+        <>
+          <div class="section-head" data-reveal>
+            <p class="eyebrow">Working with Veniso</p>
+            <h2>A personal service, from first chat to launch.</h2>
+          </div>
+          <div class="grid grid-3">
+            {promises.map((p, i) => (
+              <article class="quote" data-reveal style={`--d:${i * 70}ms`}>
+                <h3>{p.title}</h3>
+                <p>{p.text}</p>
+              </article>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  </section>
+
+  <!-- J. Final CTA -->
+  <CtaBand
+    title="Ready for a better website?"
+    text="Let’s build something that helps your business grow."
+    button="Get your free quote"
+  />
 </Base>
 
 <style>
   /* Hero */
-  .hero { padding-block: clamp(3rem, 8vw, 6rem) clamp(3rem, 8vw, 5.5rem); overflow: hidden; }
+  .hero { padding-block: clamp(2.75rem, 7vw, 5.5rem) clamp(3rem, 7vw, 5rem); overflow: hidden; }
   .hero-grid { display: grid; gap: 3.5rem; align-items: center; }
   .hero-grid > * { min-width: 0; }
-  @media (min-width: 960px) {
-    .hero-grid { grid-template-columns: 1fr 1fr; gap: 4rem; }
+  @media (min-width: 980px) {
+    .hero-grid { grid-template-columns: 1fr 1.05fr; gap: 3.5rem; }
   }
-  .hero h1 { max-width: 12ch; }
+  .location {
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    padding: 0.4rem 0.9rem 0.4rem 0.7rem; margin-bottom: 1.75rem;
+    font-size: 0.9rem; font-weight: 500; color: var(--ink);
+    border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
+  }
+  .location svg { width: 1rem; height: 1rem; }
+  .hero h1 { max-width: 13ch; }
+  .soft { display: block; color: #6b6b6b; }
   .hero .lead { margin-top: 1.5rem; }
   .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2.25rem; }
-  @media (max-width: 480px) {
-    .actions .btn { width: 100%; }
-  }
+  @media (max-width: 480px) { .actions .btn { width: 100%; } }
 
-  /* Laptop + phone pictures */
-  .devices { position: relative; padding: 0 0 2.5rem 0; max-width: 36rem; width: 100%; justify-self: center; }
-  .devices :global(.laptop) { width: 88%; }
+  .devices { position: relative; padding: 0 0 1.5rem; max-width: 40rem; width: 100%; justify-self: center; }
+  .devices :global(.laptop) { width: 86%; margin-left: 4%; animation: rise 0.8s 0.1s both cubic-bezier(.2,.7,.2,1); }
   .devices :global(.mobile) {
     position: absolute; right: 0; bottom: 0;
-    width: 34%; max-width: 11rem;
+    width: 27%; max-width: 10.5rem;
+    animation: rise 0.8s 0.3s both cubic-bezier(.2,.7,.2,1);
   }
+  @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 
-  /* Example designs */
-  .example h3 { margin-top: 1.5rem; margin-bottom: 0.4rem; }
-  .example p { color: var(--muted); }
+  /* Trust strip */
+  .trust { border-block: 1px solid var(--line); background: var(--tint); }
+  .trust-list {
+    list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.5rem;
+    padding-block: 1.5rem; font-size: 0.95rem; font-weight: 600; color: var(--ink);
+  }
+  @media (min-width: 900px) { .trust-list { grid-template-columns: repeat(4, auto); justify-content: space-between; } }
+  .trust-list li { display: flex; align-items: center; gap: 0.6rem; line-height: 1.35; }
+  .trust-list svg { width: 1.35rem; height: 1.35rem; flex-shrink: 0; }
 
-  /* About */
-  .about { display: grid; gap: 3rem; align-items: center; }
-  .about > * { min-width: 0; }
+  /* Services */
+  .services { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  @media (min-width: 640px) { .services { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1040px) { .services { grid-template-columns: repeat(4, 1fr); } }
+  .service { position: relative; background: var(--surface); padding: clamp(1.75rem, 3vw, 2.25rem); transition: background-color 0.25s; }
+  .service:hover { background: #fafafa; }
+  .service .num { position: absolute; top: 1.5rem; right: 1.5rem; font-size: 0.85rem; font-weight: 600; color: #9a9a9a; font-variant-numeric: tabular-nums; }
+  .service h3 { margin-bottom: 0.5rem; }
+  .service p { color: var(--muted); font-size: 1rem; }
+  .more { margin-top: 1.75rem; }
+  .more a { font-weight: 600; text-decoration: none; border-bottom: 1.5px solid var(--ink); }
+
+  /* Pricing */
+  .plans { display: grid; gap: 1.5rem; align-items: stretch; }
+  @media (min-width: 900px) { .plans { grid-template-columns: repeat(3, 1fr); align-items: center; } }
+  .plan {
+    position: relative; display: flex; flex-direction: column;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: clamp(1.75rem, 3vw, 2.25rem);
+  }
+  .plan.featured { background: var(--ink); color: #fff; border-color: var(--ink); box-shadow: var(--shadow-lg); }
+  @media (min-width: 900px) { .plan.featured { padding-block: 2.75rem; } }
+  .plan.featured h3, .plan.featured .price { color: #fff; }
+  .plan.featured .for, .plan.featured small, .plan.featured dt { color: rgb(255 255 255 / 0.72); }
+  .plan.featured .ticks li { color: #fff; }
+  .plan.featured .ticks li::before { background-color: #fff; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111111' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
+  .plan.featured .facts { border-color: rgb(255 255 255 / 0.18); }
+  .plan.featured .facts div { border-color: rgb(255 255 255 / 0.18); }
+  .plan.featured .btn-primary { background: #fff; color: var(--ink); border-color: #fff; }
+  .badge {
+    position: absolute; top: 1.25rem; right: 1.25rem;
+    font-size: 0.75rem; font-weight: 600; padding: 0.3rem 0.7rem; border-radius: 999px;
+    background: #fff; color: var(--ink);
+  }
+  .plan h3 { font-size: 1.4rem; }
+  .for { margin-top: 0.4rem; color: var(--muted); font-size: 0.975rem; }
+  .price { margin-top: 1.5rem; font-size: 2.25rem; font-weight: 700; letter-spacing: -0.03em; color: var(--ink); }
+  .price small { font-size: 0.85rem; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+  .facts { margin: 1.5rem 0; border-top: 1px solid var(--line); }
+  .facts div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.65rem 0; border-bottom: 1px solid var(--line); font-size: 0.95rem; }
+  .facts dt { color: var(--muted); }
+  .facts dd { font-weight: 600; text-align: right; }
+  .plan .ticks { flex: 1; margin-bottom: 2rem; font-size: 0.975rem; }
+  .plan .btn { width: 100%; }
+  .plans-note { margin: 2.5rem auto 0; text-align: center; color: var(--muted); }
+  .plans-note a { color: var(--ink); font-weight: 600; }
+
+  /* Steps timeline */
+  .steps { list-style: none; padding: 0; display: grid; gap: 2rem; position: relative; }
   @media (min-width: 900px) {
-    .about { grid-template-columns: 0.9fr 1.1fr; gap: 5rem; }
+    .steps { grid-template-columns: repeat(4, 1fr); gap: 2rem; }
+    .steps::before {
+      content: ''; position: absolute; top: 1.25rem; left: 1.25rem; right: 12%;
+      height: 2px; background: var(--line);
+    }
   }
-  .about-fallback {
-    display: grid; place-items: center;
-    aspect-ratio: 4 / 3.4;
-    padding: 2rem;
-    border-radius: var(--radius);
-    background: var(--ink);
-  }
-  .about-fallback :global(.mockup) { width: 52%; }
-  .about-copy h2 { margin-bottom: 1.25rem; }
-  .about-copy p + p { margin-top: 1rem; }
-  .about-copy .ticks { margin-top: 1.75rem; }
-
-  /* Steps */
-  .steps {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    gap: 2.5rem;
-  }
-  @media (min-width: 760px) {
-    .steps { grid-template-columns: repeat(3, 1fr); gap: 2rem; }
-  }
-  .steps li { border-top: 2px solid var(--ink); padding-top: 1.5rem; }
+  .steps li { position: relative; padding-left: 3.75rem; }
+  @media (min-width: 900px) { .steps li { padding-left: 0; } }
   .steps .n {
+    position: absolute; left: 0; top: 0;
     display: grid; place-items: center;
-    width: 2.25rem; height: 2.25rem;
-    border-radius: 50%;
-    background: var(--ink); color: #fff;
-    font-weight: 700;
-    margin-bottom: 1rem;
+    width: 2.5rem; height: 2.5rem; border-radius: 50%;
+    background: var(--ink); color: #fff; font-weight: 700;
+    box-shadow: 0 0 0 6px var(--bg);
   }
-  .steps h3 { margin-bottom: 0.5rem; }
-  .steps p { color: var(--muted); }
+  @media (min-width: 900px) { .steps .n { position: relative; margin-bottom: 1.5rem; } }
+  .steps h3 { margin-bottom: 0.4rem; }
+  .steps p { color: var(--muted); font-size: 1rem; }
+
+  /* Testimonials / promises */
+  .quote {
+    padding: clamp(1.75rem, 3vw, 2.25rem);
+    border: 1px solid var(--line); border-radius: var(--radius);
+    background: var(--surface); border-top: 3px solid var(--ink);
+  }
+  .quote h3 { margin-bottom: 0.6rem; }
+  .quote p { font-size: 1rem; color: var(--muted); }
+  .quote blockquote p { font-size: 1.1rem; color: var(--ink); }
+  .quote figcaption { display: grid; margin-top: 1.25rem; font-size: 0.95rem; }
+  .quote figcaption strong { color: var(--ink); }
 </style>

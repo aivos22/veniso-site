@@ -1,0 +1,81 @@
+---
+// Three demonstration designs, each with a desktop + mobile mockup
+// and a link to its standalone demo page. Data: src/data/demos.ts.
+import Mockup from './Mockup.astro';
+import { DEMOS } from '../data/demos';
+---
+
+<div class="portfolio">
+  {DEMOS.map((d, i) => (
+    <article class:list={['item', { flip: i % 2 === 1 }]} data-reveal>
+      <a class="stage" href={`/work/${d.slug}/`} style={`--stage:${d.theme.bg}`} tabindex="-1" aria-hidden="true">
+        <Mockup kind={d.slug} class="desk" />
+        <Mockup kind={d.slug} device="phone" class="mob" />
+      </a>
+      <div class="text">
+        <p class="meta"><span class="eyebrow">{d.category}</span><span class="tag">Demo design</span></p>
+        <h3>{d.name}</h3>
+        <p class="summary">{d.summary}</p>
+        <ul class="ticks">
+          {d.features.map((f) => <li>{f}</li>)}
+        </ul>
+        <a href={`/work/${d.slug}/`} class="btn btn-ghost">
+          View project<span class="visually-hidden">: {d.category} demo</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </a>
+      </div>
+    </article>
+  ))}
+</div>
+<p class="note">These are demonstration designs created by Veniso to show what is possible. They are not real businesses or client projects.</p>
+
+<style>
+  .portfolio { display: grid; gap: clamp(3.5rem, 8vw, 6rem); }
+  .item { display: grid; gap: 2rem; align-items: center; }
+  .item > * { min-width: 0; }
+  @media (min-width: 900px) {
+    .item { grid-template-columns: 1.25fr 1fr; gap: 4rem; }
+    .flip .stage { order: 2; }
+  }
+
+  .stage {
+    position: relative;
+    display: block;
+    padding: clamp(1.5rem, 4vw, 2.75rem) clamp(1.5rem, 4vw, 2.75rem) clamp(2.5rem, 6vw, 3.5rem);
+    padding-right: clamp(3.5rem, 12vw, 6.5rem);
+    background: var(--stage);
+    border: 1px solid var(--line);
+    border-radius: calc(var(--radius) + 6px);
+    overflow: hidden;
+  }
+  .stage :global(.desk) { transition: transform 0.4s ease; }
+  .stage :global(.mob) {
+    position: absolute;
+    right: clamp(0.75rem, 3vw, 1.75rem);
+    bottom: clamp(-3rem, -4vw, -1.5rem);
+    width: 28%;
+    max-width: 10rem;
+    transition: transform 0.4s ease;
+  }
+  .item:hover .stage :global(.desk) { transform: translateY(-4px); }
+  .item:hover .stage :global(.mob) { transform: translateY(-10px); }
+
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-bottom: 0.75rem; }
+  .meta .eyebrow { margin: 0; }
+  .tag {
+    font-size: 0.75rem; font-weight: 600;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--line); border-radius: 999px;
+    color: var(--muted); background: var(--surface);
+  }
+  .text h3 { font-size: clamp(1.6rem, 3vw, 2rem); margin-bottom: 0.85rem; }
+  .summary { color: var(--muted); }
+  .text .ticks { margin: 1.5rem 0 2rem; font-size: 1rem; }
+
+  .note {
+    margin: clamp(3rem, 6vw, 4rem) auto 0;
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+</style>

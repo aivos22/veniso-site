@@ -1,9 +1,10 @@
 ---
 // Dark call-to-action band used at the bottom of most pages.
-interface Props { title?: string; text?: string }
+interface Props { title?: string; text?: string; button?: string }
 const {
   title = 'Ready for a website that works as hard as you do?',
   text = 'Tell us a little about your business and we’ll come back within one working day with a clear, fixed quote. No jargon, no obligation.',
+  button = 'Get a free quote',
 } = Astro.props;
 ---
 
@@ -13,7 +14,7 @@ const {
       <h2>{title}</h2>
       <p>{text}</p>
       <a href="/contact/" class="btn btn-light btn-lg">
-        Get a free quote
+        {button}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
       </a>
     </div>

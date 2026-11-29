@@ -8,6 +8,9 @@ export const SITE = {
   tagline: 'Websites for local businesses',
   // The email shown on the site and used for mailto links.
   email: 'venisoweb@gmail.com',
+  // Optional phone number for the footer and contact page. Leave '' to hide it.
+  phone: '',
+  phoneHref: '', // e.g. 'tel:+447700900000'
   location: 'Berkhamsted, Hertfordshire',
   areas: ['Berkhamsted', 'Tring', 'Hemel Hempstead', 'Chesham', 'Kings Langley', 'Northchurch'],
   // Create a form at https://formspree.io and paste its ID here (the bit after /f/).

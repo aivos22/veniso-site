@@ -1,116 +1,34 @@
 ---
 import Base from '../layouts/Base.astro';
 import CtaBand from '../components/CtaBand.astro';
-import Mockup from '../components/Mockup.astro';
+import Portfolio from '../components/Portfolio.astro';
 
-// ─────────────────────────────────────────────────────────────
-// Your portfolio. Fill these in as projects go live.
-// - image: put a screenshot in /public/work/ (e.g. 'bakery.webp')
-//   and set image: '/work/bakery.webp'. Leave '' for the placeholder.
-// - url:   the live site, or '' to hide the "Visit site" link.
-// ─────────────────────────────────────────────────────────────
-const projects = [
-  {
-    title: 'Café & restaurant',
-    category: 'Sample design',
-    description: 'A fresh, mobile-first site with menu, opening times and table bookings.',
-    image: '',
-    url: '',
-    hue: 255,
-    kind: 'cafe',
-  },
-  {
-    title: 'Trades & home services',
-    category: 'Sample design',
-    description: 'A fast site built to generate calls and quote requests from local searches.',
-    image: '',
-    url: '',
-    hue: 200,
-    kind: 'trades',
-  },
-  {
-    title: 'Health & beauty',
-    category: 'Sample design',
-    description: 'An elegant site showcasing treatments, prices and online booking.',
-    image: '',
-    url: '',
-    hue: 320,
-    kind: 'salon',
-  },
-];
+// Demo designs come from src/data/demos.ts. When you have real client
+// projects, add them as a new section above the demos.
 ---
 
 <Base
-  title="Our Work | Websites for Local Businesses | Veniso"
-  description="Recent website projects by Veniso for small businesses in Berkhamsted and the surrounding area."
+  title="Our Work | Example Website Designs | Veniso"
+  description="Explore demonstration websites by Veniso for cafés, trades and salons: the kind of fast, mobile-friendly site we build for local businesses."
 >
   <section class="page-hero">
-    <div class="backdrop" aria-hidden="true"></div>
     <div class="container">
       <p class="eyebrow">Work</p>
-      <h1>Our work.</h1>
-      <p class="lead">Sample designs showing the kind of website we build for local businesses. Real client projects will appear here as they go live.</p>
+      <h1>Made for businesses like yours.</h1>
+      <p class="lead">Three demonstration designs showing how we approach different kinds of local business. Open any of them to explore the full demo website.</p>
     </div>
   </section>
 
   <section class="section work-section">
     <div class="container">
-      <div class="grid grid-3">
-        {projects.map((p) => (
-          <article class="project">
-            <div class="thumb" style={`--h:${p.hue}`}>
-              {p.image ? (
-                <img src={p.image} alt={`${p.title} website screenshot`} loading="lazy" decoding="async" width="800" height="600" />
-              ) : (
-                <div class="placeholder"><Mockup kind={p.kind as any} /></div>
-              )}
-            </div>
-            <div class="info">
-              <p class="cat">{p.category}</p>
-              <h2>{p.title}</h2>
-              <p class="desc">{p.description}</p>
-              {p.url && (
-                <a class="visit" href={p.url} target="_blank" rel="noopener">Visit site →</a>
-              )}
-            </div>
-          </article>
-        ))}
-      </div>
+      <h2 class="visually-hidden">Demo designs</h2>
+      <Portfolio />
     </div>
   </section>
 
-  <CtaBand title="Your business could be next." />
+  <CtaBand title="Want a website like these?" text="Tell us about your business and we’ll design something that fits it just as well." button="Get your free quote" />
 </Base>
 
 <style>
   .work-section { padding-top: 0; }
-  .project {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    overflow: hidden;
-    transition: transform 0.25s, box-shadow 0.25s;
-  }
-  .project:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
-  .thumb { aspect-ratio: 4 / 3; background: var(--tint); border-bottom: 1px solid var(--line); overflow: hidden; }
-  .thumb img { width: 100%; height: 100%; object-fit: cover; }
-  .placeholder { height: 100%; display: grid; place-items: center; padding: 1.75rem; transition: transform 0.35s; }
-  .project:hover .placeholder { transform: translateY(-4px); }
-  .info { padding: 1.5rem 1.75rem 1.75rem; }
-  .cat {
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: var(--accent);
-    margin-bottom: 0.4rem;
-  }
-  .info h2 { font-size: 1.25rem; letter-spacing: -0.02em; margin-bottom: 0.5rem; }
-  .desc { color: var(--muted); font-size: 0.975rem; }
-  .visit {
-    display: inline-block;
-    margin-top: 1rem;
-    font-weight: 600;
-    color: var(--ink);
-    text-decoration: none;
-  }
-  .visit:hover { text-decoration: underline; }
 </style>

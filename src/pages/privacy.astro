@@ -1,0 +1,50 @@
+---
+// Plain-English privacy notice. Review it before relying on it, and update
+// it if you add analytics, cookies, a newsletter or another form service.
+import Base from '../layouts/Base.astro';
+import { SITE } from '../config';
+const updated = '29 November 2026';
+---
+
+<Base title="Privacy Policy | Veniso" description="How Veniso handles the information you share through this website.">
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">Privacy</p>
+      <h1>Privacy policy</h1>
+      <p class="lead">How we handle the information you share with us. Last updated {updated}.</p>
+    </div>
+  </section>
+
+  <section class="section prose-section">
+    <div class="container prose">
+      <h2>Who we are</h2>
+      <p>{SITE.name} is a web design business based in {SITE.location}. If you have any questions about this policy or your information, email <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+
+      <h2>What we collect</h2>
+      <p>We only collect the information you choose to send us through the quote form or by email: usually your name, email address, business name, business type, current website and details about your project.</p>
+
+      <h2>How we use it</h2>
+      <p>We use it to reply to your enquiry, prepare a quote and, if you go ahead, to work with you on your project. We do not sell your information or use it for unrelated marketing.</p>
+
+      <h2>Form submissions</h2>
+      <p>Our quote form is processed by <a href="https://formspree.io/legal/privacy-policy" target="_blank" rel="noopener">Formspree</a>, which receives your submission and forwards it to us by email.</p>
+
+      <h2>Cookies and tracking</h2>
+      <p>This website does not use advertising or analytics cookies, and our fonts are hosted on this site rather than loaded from third parties.</p>
+
+      <h2>How long we keep it</h2>
+      <p>We keep enquiry emails only as long as we need them to respond and, if you become a client, for as long as is needed for our work together and our business records.</p>
+
+      <h2>Your rights</h2>
+      <p>Under UK data protection law you can ask to see, correct or delete the information we hold about you. Just email us. If you are unhappy with how we have handled your information, you can contact the <a href="https://ico.org.uk/make-a-complaint/" target="_blank" rel="noopener">Information Commissioner’s Office</a>.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .prose-section { padding-top: 0; }
+  .prose { max-width: 46rem; }
+  .prose h2 { font-size: 1.35rem; margin: 2.25rem 0 0.6rem; }
+  .prose h2:first-child { margin-top: 0; }
+  .prose a { font-weight: 600; }
+</style>
