@@ -1,5 +1,5 @@
 ---
-// Three demonstration designs, each with a desktop + mobile mockup
+// Three demonstration designs, each with a desktop + mobile screenshot
 // and a link to its standalone demo page. Data: src/data/demos.ts.
 import Mockup from './Mockup.astro';
 import { DEMOS } from '../data/demos';
@@ -8,7 +8,7 @@ import { DEMOS } from '../data/demos';
 <div class="portfolio">
   {DEMOS.map((d, i) => (
     <article class:list={['item', { flip: i % 2 === 1 }]} data-reveal>
-      <a class="stage" href={`/work/${d.slug}/`} style={`--stage:${d.theme.bg}`} tabindex="-1" aria-hidden="true">
+      <a class="stage" href={`/work/${d.slug}/`} style={`--stage:${d.stage}`} tabindex="-1" aria-hidden="true">
         <Mockup kind={d.slug} class="desk" />
         <Mockup kind={d.slug} device="phone" class="mob" />
       </a>
@@ -16,9 +16,6 @@ import { DEMOS } from '../data/demos';
         <p class="meta"><span class="eyebrow">{d.category}</span><span class="tag">Demo design</span></p>
         <h3>{d.name}</h3>
         <p class="summary">{d.summary}</p>
-        <ul class="ticks">
-          {d.features.map((f) => <li>{f}</li>)}
-        </ul>
         <a href={`/work/${d.slug}/`} class="btn btn-ghost">
           View project<span class="visually-hidden">: {d.category} demo</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
@@ -70,7 +67,7 @@ import { DEMOS } from '../data/demos';
   }
   .text h3 { font-size: clamp(1.6rem, 3vw, 2rem); margin-bottom: 0.85rem; }
   .summary { color: var(--muted); }
-  .text .ticks { margin: 1.5rem 0 2rem; font-size: 1rem; }
+  .summary { margin-bottom: 2rem; }
 
   .note {
     margin: clamp(3rem, 6vw, 4rem) auto 0;

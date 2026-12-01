@@ -19,7 +19,8 @@ npm run preview  # preview the built site
 | Accent colour & design tokens | top of `src/styles/global.css` (`--accent`) |
 | Home page copy | `src/pages/index.astro` |
 | Services, prices, FAQ | `src/pages/services.astro` (`services` and `faqs` lists) |
-| Portfolio projects | `src/pages/work.astro` (`projects` list; screenshots go in `public/work/`) |
+| Demo sites (café, plumber, salon) | `src/pages/work/cafe.astro`, `trades.astro`, `salon.astro` (each has its own content and styles; shared banner in `src/layouts/DemoLayout.astro`) |
+| Portfolio cards | `src/data/demos.ts` (names, one-line descriptions); screenshots in `src/assets/demos/screens/` |
 
 ## 1. Set up Formspree
 
