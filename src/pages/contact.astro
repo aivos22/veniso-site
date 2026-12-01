@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import { SITE } from '../config';
-import { PLANS } from '../data/pricing';
 import { DEMOS } from '../data/demos';
 
 // The form posts to Formspree (set formspreeId in src/config.ts).
@@ -100,14 +99,6 @@ const needs = ['A new website', 'A redesign of my current website', 'Google Busi
           </fieldset>
 
           <div class="field">
-            <label for="plan">Package you’re interested in <span class="opt">(optional)</span></label>
-            <select id="plan" name="package">
-              <option value="">Not sure / custom quote</option>
-              {PLANS.map((p) => <option value={p.name}>{p.name}</option>)}
-            </select>
-          </div>
-
-          <div class="field">
             <label for="message">Project details</label>
             <textarea id="message" name="message" rows="5" required aria-describedby="message-err" placeholder="What does your business do, and what would you like your website to achieve?"></textarea>
             <p class="err" id="message-err"></p>
@@ -150,16 +141,10 @@ const needs = ['A new website', 'A redesign of my current website', 'Google Busi
     const status = form.querySelector<HTMLElement>('.status')!;
     const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
 
-    // Pre-fill from links like /contact/?plan=business or ?type=Café%20or%20restaurant
+    // Pre-fill from links like /contact/?type=Café%20or%20restaurant
     const params = new URLSearchParams(location.search);
-    const plan = params.get('plan');
     const type = params.get('type');
-    const planSelect = form.querySelector<HTMLSelectElement>('#plan')!;
     const typeSelect = form.querySelector<HTMLSelectElement>('#type')!;
-    if (plan) {
-      const match = [...planSelect.options].find((o) => o.value.toLowerCase() === plan.toLowerCase());
-      if (match) planSelect.value = match.value;
-    }
     if (type && [...typeSelect.options].some((o) => o.value === type)) typeSelect.value = type;
 
     const setError = (id: string, msg: string) => {

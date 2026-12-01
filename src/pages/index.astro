@@ -4,7 +4,6 @@ import CtaBand from '../components/CtaBand.astro';
 import Mockup from '../components/Mockup.astro';
 import Portfolio from '../components/Portfolio.astro';
 import { SITE } from '../config';
-import { PLANS } from '../data/pricing';
 import { TESTIMONIALS } from '../data/testimonials';
 
 const arrow = '<path d="M5 12h14M13 6l6 6-6 6" />';
@@ -143,39 +142,6 @@ const promises = [
     </div>
   </section>
 
-  <!-- G. Pricing -->
-  <section class="section section-alt" id="pricing">
-    <div class="container">
-      <div class="section-head center" data-reveal>
-        <p class="eyebrow">Pricing</p>
-        <h2>Simple, transparent packages.</h2>
-        <p class="lead">Pick a starting point. Every quote is fixed and agreed before any work begins.</p>
-      </div>
-      <div class="plans">
-        {PLANS.map((p, i) => (
-          <article class:list={['plan', { featured: p.featured }]} data-reveal style={`--d:${i * 70}ms`}>
-            {p.featured && <span class="badge">Most popular</span>}
-            <h3>{p.name}</h3>
-            <p class="for">{p.for}</p>
-            <p class="price">{p.price} <small>{p.priceNote}</small></p>
-            <dl class="facts">
-              <div><dt>Pages</dt><dd>{p.pages}</dd></div>
-              <div><dt>Revisions</dt><dd>{p.revisions}</dd></div>
-              <div><dt>Delivery</dt><dd>{p.delivery}</dd></div>
-            </dl>
-            <ul class="ticks">
-              {p.features.map((f) => <li>{f}</li>)}
-            </ul>
-            <a href={`/contact/?plan=${p.id}`} class:list={['btn', p.featured ? 'btn-primary' : 'btn-ghost']}>
-              Request a quote<span class="visually-hidden"> for the {p.name} package</span>
-            </a>
-          </article>
-        ))}
-      </div>
-      <p class="plans-note" data-reveal>Every business is different, so projects can also be quoted individually. <a href="/contact/">Tell us what you need.</a></p>
-    </div>
-  </section>
-
   <!-- H. How it works -->
   <section class="section">
     <div class="container">
@@ -291,41 +257,6 @@ const promises = [
   .service p { color: var(--muted); font-size: 1rem; }
   .more { margin-top: 1.75rem; }
   .more a { font-weight: 600; text-decoration: none; border-bottom: 1.5px solid var(--ink); }
-
-  /* Pricing */
-  .plans { display: grid; gap: 1.5rem; align-items: stretch; }
-  @media (min-width: 900px) { .plans { grid-template-columns: repeat(3, 1fr); align-items: center; } }
-  .plan {
-    position: relative; display: flex; flex-direction: column;
-    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-    padding: clamp(1.75rem, 3vw, 2.25rem);
-  }
-  .plan.featured { background: var(--ink); color: #fff; border-color: var(--ink); box-shadow: var(--shadow-lg); }
-  @media (min-width: 900px) { .plan.featured { padding-block: 2.75rem; } }
-  .plan.featured h3, .plan.featured .price { color: #fff; }
-  .plan.featured .for, .plan.featured small, .plan.featured dt { color: rgb(255 255 255 / 0.72); }
-  .plan.featured .ticks li { color: #fff; }
-  .plan.featured .ticks li::before { background-color: #fff; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111111' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
-  .plan.featured .facts { border-color: rgb(255 255 255 / 0.18); }
-  .plan.featured .facts div { border-color: rgb(255 255 255 / 0.18); }
-  .plan.featured .btn-primary { background: #fff; color: var(--ink); border-color: #fff; }
-  .badge {
-    position: absolute; top: 1.25rem; right: 1.25rem;
-    font-size: 0.75rem; font-weight: 600; padding: 0.3rem 0.7rem; border-radius: 999px;
-    background: #fff; color: var(--ink);
-  }
-  .plan h3 { font-size: 1.4rem; }
-  .for { margin-top: 0.4rem; color: var(--muted); font-size: 0.975rem; }
-  .price { margin-top: 1.5rem; font-size: 2.25rem; font-weight: 700; letter-spacing: -0.03em; color: var(--ink); }
-  .price small { font-size: 0.85rem; font-weight: 500; letter-spacing: 0; color: var(--muted); }
-  .facts { margin: 1.5rem 0; border-top: 1px solid var(--line); }
-  .facts div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.65rem 0; border-bottom: 1px solid var(--line); font-size: 0.95rem; }
-  .facts dt { color: var(--muted); }
-  .facts dd { font-weight: 600; text-align: right; }
-  .plan .ticks { flex: 1; margin-bottom: 2rem; font-size: 0.975rem; }
-  .plan .btn { width: 100%; }
-  .plans-note { margin: 2.5rem auto 0; text-align: center; color: var(--muted); }
-  .plans-note a { color: var(--ink); font-weight: 600; }
 
   /* Steps timeline */
   .steps { list-style: none; padding: 0; display: grid; gap: 2rem; position: relative; }
