@@ -37,21 +37,6 @@ const services = [
     ],
     icon: '<path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/>',
   },
-  {
-    id: 'google-business-profile',
-    title: 'Google Business Profile setup',
-    summary: 'Show up on Google Maps and local search with a complete, optimised profile that gets you calls.',
-    price: '',
-    featured: false,
-    includes: [
-      'Profile created or claimed and verified',
-      'Categories, services and opening hours',
-      'Photos and a keyword-rich description',
-      'Linked to your new website',
-      'Tips for collecting more reviews',
-    ],
-    icon: '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>',
-  },
 ];
 
 const faqs = [
@@ -63,8 +48,8 @@ const faqs = [
 ---
 
 <Base
-  title="Services | Website Design, Care Plans & Google Profiles | Veniso"
-  description="Website builds, monthly care plans (hosting, updates and edits) and Google Business Profile setup for small businesses in Berkhamsted and Hertfordshire."
+  title="Services | Website Design & Monthly Care Plans | Veniso"
+  description="Custom website builds and monthly care plans (hosting, updates and small edits) for small businesses in Berkhamsted and Hertfordshire."
 >
   <section class="page-hero">
     <div class="backdrop" aria-hidden="true"></div>
@@ -80,7 +65,7 @@ const faqs = [
 
   <section class="section services-section">
     <div class="container">
-      <div class="grid grid-3 services">
+      <div class="grid grid-2 services">
         {services.map((s) => (
           <article id={s.id} class:list={['card', 'service', { featured: s.featured }]}>
             {s.featured && <span class="tag">Most popular</span>}
