@@ -29,7 +29,10 @@ const quoteHref = `/contact/?type=${encodeURIComponent(demo.businessType)}`;
     <meta name="description" content={metaDescription} />
     <meta name="robots" content="noindex" />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content={themeColor} />
     <slot name="head" />
   </head>
