@@ -7,7 +7,7 @@ export const SITE = {
   url: 'https://veniso.co.uk',
   tagline: 'Websites for local businesses',
   // The email shown on the site and used for mailto links.
-  email: 'venisoweb@gmail.com',
+  email: 'info@veniso.co.uk',
   // Optional phone number for the footer and contact page. Leave '' to hide it.
   phone: '',
   phoneHref: '', // e.g. 'tel:+447700900000'
