@@ -1,0 +1,523 @@
+---
+// Demo website: Marlow & Crumb, a fictional neighbourhood café.
+// Direction: warm, editorial, a bit handmade. Everything on this page
+// (copy, menu, hours) is invented. Phone numbers use Ofcom's 01632 range.
+import '@fontsource-variable/fraunces/soft.css';
+import '@fontsource-variable/inter';
+import '@fontsource/caveat/600.css';
+import { Image } from 'astro:assets';
+import DemoLayout from '../../layouts/DemoLayout.astro';
+import heroImg from '../../assets/demos/cafe-hero.png';
+import pourImg from '../../assets/demos/cafe-about.png';
+
+type Diet = 'V' | 'VG' | 'GF';
+const DIET: Record<Diet, string> = { V: 'Vegetarian', VG: 'Vegan', GF: 'Gluten-free' };
+
+const menu: { title: string; note: string; items: { name: string; desc?: string; price: string; tags?: Diet[] }[] }[] = [
+  {
+    title: 'Breakfast',
+    note: 'until 11.30, or noon on Sundays',
+    items: [
+      { name: 'The Tannery Fry', desc: 'Two eggs, dry-cure bacon, Cumberland sausage, flat mushroom, beans, sourdough', price: '11.50' },
+      { name: 'Shakshuka for one', desc: 'Baked eggs, peppers, feta, warm flatbread', price: '9.25', tags: ['V'] },
+      { name: 'Hannah’s granola', desc: 'Oat & honey clusters, thick yoghurt, poached rhubarb', price: '6.50', tags: ['V', 'GF'] },
+      { name: 'Smashed peas on toast', desc: 'Mint, lemon, chilli, toasted seeds', price: '7.95', tags: ['VG'] },
+      { name: 'Bacon bap', desc: 'Soft white roll, brown sauce if you must', price: '5.50' },
+    ],
+  },
+  {
+    title: 'Lunch',
+    note: 'from 12, while it lasts',
+    items: [
+      { name: 'Soup of the day', desc: 'With a doorstop of bread and salted butter', price: '6.75', tags: ['V'] },
+      { name: 'The Marlow toastie', desc: 'Ham hock, mature cheddar, grain mustard', price: '8.50' },
+      { name: 'Roast squash & lentil salad', desc: 'Tahini, pomegranate, crispy shallots', price: '9.50', tags: ['VG', 'GF'] },
+      { name: 'Fish finger sandwich', desc: 'Panko haddock, our tartare, little gem', price: '10.25' },
+      { name: 'Rarebit', desc: 'Ale and cheddar, pickled shallots', price: '7.75', tags: ['V'] },
+    ],
+  },
+  {
+    title: 'Bakes',
+    note: 'out of the oven by 8',
+    items: [
+      { name: 'Brown butter blondie', price: '3.60', tags: ['V'] },
+      { name: 'Cardamom bun', desc: 'Saturdays only. Usually gone by 11', price: '3.40', tags: ['V'] },
+      { name: 'Lemon & polenta cake', price: '3.90', tags: ['V', 'GF'] },
+      { name: 'Scone, jam & clotted cream', price: '4.50', tags: ['V'] },
+      { name: 'Sticky date loaf', price: '3.50', tags: ['VG'] },
+    ],
+  },
+  {
+    title: 'Drinks',
+    note: 'beans from Kettle Yard Roasters, two streets away',
+    items: [
+      { name: 'Flat white', price: '3.30' },
+      { name: 'Oat cortado', price: '3.10', tags: ['VG'] },
+      { name: 'Proper hot chocolate', desc: 'Made with melted dark chocolate, not powder', price: '3.80' },
+      { name: 'Pot of tea for one', desc: 'Breakfast, Earl Grey, fresh mint', price: '2.80' },
+      { name: 'Puppuccino', desc: 'For good dogs. All dogs are good', price: 'free' },
+    ],
+  },
+];
+
+const specials = [
+  { name: 'Leek, Gruyère & thyme tart', note: 'with dressed leaves', price: '8.95' },
+  { name: 'Pumpkin soup & cheese scone', price: '7.50' },
+  { name: 'Sticky toffee pudding (warm!)', price: '4.80' },
+];
+
+// Opening hours. Sunday = 0. Times are minutes past midnight.
+const hours = [
+  { day: 'Sunday', open: 9 * 60, close: 15 * 60, label: '9 – 3' },
+  { day: 'Monday', open: 450, close: 960, label: '7.30 – 4' },
+  { day: 'Tuesday', open: 450, close: 960, label: '7.30 – 4' },
+  { day: 'Wednesday', open: 450, close: 960, label: '7.30 – 4' },
+  { day: 'Thursday', open: 450, close: 960, label: '7.30 – 4' },
+  { day: 'Friday', open: 450, close: 960, label: '7.30 – 4' },
+  { day: 'Saturday', open: 480, close: 960, label: '8 – 4' },
+];
+// Show Monday first in the table.
+const hoursTable = [...hours.slice(1), hours[0]].map((h) => ({ ...h, index: hours.indexOf(h) }));
+
+// Six square crops cut from the two photos for the Instagram-style grid.
+const grid = [
+  { img: heroImg, pos: '72% 58%', zoom: 2.1, alt: 'Cinnamon buns and loaf cakes on the counter' },
+  { img: pourImg, pos: '55% 62%', zoom: 1.5, alt: 'A latte heart being poured' },
+  { text: 'Cardamom buns sell out by 11 on Saturdays. You have been warned.' },
+  { img: heroImg, pos: '10% 30%', zoom: 1.9, alt: 'Morning light through the café’s sash window' },
+  { img: heroImg, pos: '42% 78%', zoom: 2.2, alt: 'A speckled cup of coffee on an old oak table' },
+  { img: pourImg, pos: '70% 20%', zoom: 1.6, alt: 'A barista’s hands at the espresso machine' },
+];
+---
+
+<DemoLayout slug="cafe" themeColor="#f4ecdf" description="a warm, editorial café website with a chalkboard of specials, a printed-style menu and live opening times.">
+  <header class="top">
+    <div class="wrap top-row">
+      <a href="#top" class="brand">
+        <span class="brand-name">Marlow <i>&amp;</i> Crumb</span>
+        <span class="brand-est">Tannery Lane · since 2016</span>
+      </a>
+      <nav aria-label="Café">
+        <a href="#specials">Specials</a>
+        <a href="#menu">Menu</a>
+        <a href="#story">Our story</a>
+        <a href="#visit">Find us</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <figure class="hero-photo">
+        <Image src={heroImg} alt="Inside Marlow & Crumb: a latte on an old oak table, with the bun-laden counter and the sash window behind" widths={[640, 960, 1264]} sizes="100vw" loading="eager" fetchpriority="high" />
+      </figure>
+      <p class="badge" id="open-badge" aria-live="polite">
+        <span class="badge-top" data-badge-top>Open daily</span>
+        <span class="badge-time" data-badge-time>from 7.30</span>
+      </p>
+      <div class="wrap hero-copy">
+        <h1 id="hero-title">
+          Strong coffee, <span class="scribble">proper bakes<svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15c40-7 92-11 146-9 50 2 98 6 148-1" /><path d="M24 20c58-6 140-8 230-4" /></svg></span> &amp; a table by the window.
+        </h1>
+        <div class="hero-foot">
+          <p>A small, slightly chaotic café on Tannery Lane in Fennick Cross. Breakfast till half eleven, soup at noon, and a cardamom bun if you’re quick.</p>
+          <div class="hero-links">
+            <a href="#menu" class="btn-ink">See the menu</a>
+            <a href="tel:+441632960123" class="link-tel">01632 960 123</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="specials wrap" id="specials" aria-labelledby="specials-title">
+      <div class="board" data-reveal>
+        <h2 id="specials-title" class="chalk-title">Today’s specials</h2>
+        <ul>
+          {specials.map((s) => (
+            <li>
+              <span class="chalk-name">{s.name}{s.note && <small> {s.note}</small>}</span>
+              <span class="chalk-price">£{s.price}</span>
+            </li>
+          ))}
+        </ul>
+        <p class="chalk-foot">ask about cake ✿</p>
+      </div>
+      <div class="specials-note" data-reveal>
+        <p class="kicker">Chalked up at 7am</p>
+        <p>Hannah writes the board before the doors open and rubs things off as they sell out. If it’s not on the board, ask anyway: there’s usually something cooling in the back.</p>
+      </div>
+    </section>
+
+    <section class="menu-wrap" id="menu" aria-labelledby="menu-title">
+      <div class="wrap">
+        <div class="menu-card" data-reveal>
+          <header class="menu-head">
+            <p class="kicker">Served all day, unless we say otherwise</p>
+            <h2 id="menu-title">The Menu</h2>
+            <p class="legend">
+              {(Object.keys(DIET) as Diet[]).map((d) => <span><abbr class="tag" title={DIET[d]}>{d}</abbr> {DIET[d].toLowerCase()}</span>)}
+            </p>
+          </header>
+          <div class="menu-cols">
+            {menu.map((sec) => (
+              <section class="menu-sec" aria-labelledby={`m-${sec.title}`}>
+                <h3 id={`m-${sec.title}`}>{sec.title} <span>{sec.note}</span></h3>
+                <ul>
+                  {sec.items.map((it) => (
+                    <li>
+                      <p class="item">
+                        <span class="item-name">
+                          {it.name}
+                          {it.tags?.map((t) => <abbr class="tag" title={DIET[t]}>{t}</abbr>)}
+                        </span>
+                        <span class="dots" aria-hidden="true"></span>
+                        <span class="item-price">{it.price === 'free' ? 'free' : `£${it.price}`}</span>
+                      </p>
+                      {it.desc && <p class="item-desc">{it.desc}</p>}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+          <p class="menu-foot">Tell us about allergies when you order. Our kitchen is tiny and flour gets everywhere.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="story" id="story" aria-labelledby="story-title">
+      <div class="wrap story-grid">
+        <figure class="story-photo" data-reveal>
+          <Image src={pourImg} alt="A barista pouring a latte heart into a dark ceramic cup" widths={[360, 560, 900]} sizes="(min-width: 860px) 400px, 80vw" />
+          <figcaption>Monday, 7.42am. The first flat white of the week.</figcaption>
+        </figure>
+        <div class="story-text" data-reveal>
+          <p class="kicker">Our story</p>
+          <h2 id="story-title">Opened by Hannah in 2016, in what used to be a saddler’s shop.</h2>
+          <p>Hannah Marlow spent twelve years in restaurant pastry kitchens before she took the keys to 14 Tannery Lane. The old shop still had its hooks in the ceiling and a counter that took four people to lift. She kept both.</p>
+          <p>“Crumb” was her grandad’s name for her, on account of the trail she left behind. Nine years on, the trail is mostly cardamom and brown butter, and Reg the regular still sits in the window seat every Tuesday.</p>
+          <p class="sig">Hannah, Ollie &amp; the Saturday team</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="gram wrap" aria-labelledby="gram-title">
+      <div class="gram-head">
+        <h2 id="gram-title">Lately, from the counter</h2>
+        <p>@marlowandcrumb</p>
+      </div>
+      <ul class="gram-grid">
+        {grid.map((g, i) => (
+          <li class:list={['tile', { 'tile-text': g.text }]} style={g.img ? `--pos:${g.pos};--zoom:${g.zoom}` : undefined} data-reveal>
+            {g.img ? (
+              <Image src={g.img} alt={g.alt!} widths={[300, 500]} sizes="(min-width: 860px) 300px, 45vw" />
+            ) : (
+              <p>{g.text}</p>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="visit" id="visit" aria-labelledby="visit-title">
+      <div class="wrap visit-grid">
+        <div class="visit-info">
+          <h2 id="visit-title">Come and find us</h2>
+          <address>
+            14 Tannery Lane<br />Fennick Cross<br />FX4 2LN
+          </address>
+          <p><a href="tel:+441632960123">01632 960 123</a></p>
+          <p class="small">Step-free, dogs welcome, two high chairs (ask nicely). Parking at Wharf Road, two minutes’ walk.</p>
+          <table class="hours">
+            <caption class="sr-only">Opening hours</caption>
+            <tbody>
+              {hoursTable.map((h) => (
+                <tr data-day={h.index}>
+                  <th scope="row">{h.day}</th>
+                  <td>{h.label}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <figure class="map" data-reveal>
+          <svg viewBox="0 0 520 420" role="img" aria-labelledby="map-title">
+            <title id="map-title">Hand-drawn map: Marlow &amp; Crumb is on Tannery Lane, just off Market Place, with Wharf Road car park to the south by the river.</title>
+            <rect width="520" height="420" fill="#efe4d2" />
+            <path class="river" d="M-10 330c80-30 140 20 220 0s120-70 200-60 110 30 120 30" />
+            <g class="roads">
+              <path d="M40 -10 L120 430" />
+              <path d="M-10 120 L530 170" />
+              <path d="M260 -10 C250 120 300 220 280 430" />
+              <path d="M120 250 L520 280" />
+            </g>
+            <g class="lanes">
+              <path d="M150 128 C200 90 330 70 420 40" />
+              <path d="M290 160 L360 250" />
+            </g>
+            <text x="300" y="66" transform="rotate(-14 300 66)">Tannery Lane</text>
+            <text x="40" y="112" transform="rotate(5 40 112)">Market Place</text>
+            <text x="300" y="300" transform="rotate(4 300 300)">Wharf Road</text>
+            <text x="150" y="350" class="river-label">River Fenn</text>
+            <g class="park"><rect x="380" y="290" width="34" height="34" rx="4" /><text x="397" y="314" text-anchor="middle">P</text></g>
+            <g class="pin" transform="translate(338 58)">
+              <circle r="22" />
+              <text y="6" text-anchor="middle">M&amp;C</text>
+            </g>
+          </svg>
+          <figcaption>Not to scale. Hannah drew it.</figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-row">
+      <p class="foot-brand">Marlow <i>&amp;</i> Crumb</p>
+      <p>14 Tannery Lane, Fennick Cross · <a href="tel:+441632960123">01632 960 123</a></p>
+      <p>A fictional café. Demo website designed by <a href="/">Veniso</a>.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Live "open today" badge + today's row in the hours table.
+    // Sunday = 0; times in minutes past midnight.
+    const HOURS: [number, number][] = [[540, 900], [450, 960], [450, 960], [450, 960], [450, 960], [450, 960], [480, 960]];
+    const fmt = (m: number) => {
+      const h = Math.floor(m / 60) % 12 || 12;
+      const mm = m % 60;
+      return mm ? `${h}.${String(mm).padStart(2, '0')}` : `${h}`;
+    };
+    const now = new Date();
+    const day = now.getDay();
+    const mins = now.getHours() * 60 + now.getMinutes();
+    const [open, close] = HOURS[day];
+    let top: string, time: string;
+    if (mins < open) { top = 'Open today'; time = `${fmt(open)}–${fmt(close)}`; }
+    else if (mins < close) { top = 'Open now'; time = `till ${fmt(close)}`; }
+    else {
+      const next = (day + 1) % 7;
+      top = 'Closed now';
+      time = `back tomorrow at ${fmt(HOURS[next][0])}`;
+    }
+    const badge = document.getElementById('open-badge');
+    if (badge) {
+      badge.querySelector('[data-badge-top]')!.textContent = top;
+      badge.querySelector('[data-badge-time]')!.textContent = time;
+      badge.classList.toggle('is-closed', top === 'Closed now');
+    }
+    const row = document.querySelector(`.hours tr[data-day="${day}"]`);
+    if (row) {
+      row.classList.add('is-today');
+      row.querySelector('th')?.insertAdjacentHTML('beforeend', ' <span class="today-tag">today</span>');
+    }
+  </script>
+</DemoLayout>
+
+<style>
+  :global(body.demo-cafe) {
+    --cream: #f4ecdf;
+    --paper: #fbf6ee;
+    --espresso: #2a1a12;
+    --brown: #5a3a28;
+    --tomato: #c6412a;
+    --tomato-ink: #a93420;
+    --sage: #8a9a7b;
+    --sage-ink: #4f5d44;
+    --muted: #6b5546;
+    --line: rgb(42 26 18 / 0.18);
+    --serif: 'Fraunces Variable', Georgia, serif;
+    --sans: 'Inter Variable', system-ui, sans-serif;
+    margin: 0;
+    background: var(--cream);
+    color: var(--espresso);
+    font: 400 1.0625rem/1.65 var(--sans);
+    position: relative;
+  }
+  /* Paper grain over everything, very faint. */
+  :global(body.demo-cafe)::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 40; pointer-events: none;
+    opacity: 0.22; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .18 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  :global(body.demo-cafe) :focus-visible { outline: 3px solid var(--tomato); outline-offset: 3px; border-radius: 2px; }
+  a { color: inherit; }
+  h1, h2, h3 { font-family: var(--serif); font-variation-settings: 'SOFT' 100; font-weight: 600; line-height: 1.02; letter-spacing: -0.02em; text-wrap: balance; }
+
+  .wrap { width: min(1180px, 100% - 2.5rem); margin-inline: auto; }
+  .kicker { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tomato-ink); }
+
+  /* Header */
+  .top { padding-block: 1.1rem 1rem; }
+  .top-row { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.75rem 2rem; }
+  .brand { text-decoration: none; display: grid; }
+  .brand-name { font-family: var(--serif); font-variation-settings: 'SOFT' 100; font-size: clamp(1.6rem, 4vw, 2.1rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+  .brand-name i { color: var(--tomato); font-weight: 400; }
+  .brand-est { font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-top: 0.25rem; }
+  .top nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.4rem; font-size: 0.95rem; }
+  .top nav a { text-decoration: none; padding-block: 0.25rem; background: linear-gradient(var(--tomato), var(--tomato)) 0 100% / 0 2px no-repeat; transition: background-size 0.3s; }
+  .top nav a:hover { background-size: 100% 2px; }
+
+  /* Hero: full-bleed photo, headline card overlapping its bottom edge */
+  .hero { position: relative; }
+  .hero-photo { position: relative; height: clamp(360px, 70vh, 700px); overflow: hidden; background: var(--brown); }
+  .hero-photo :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 55% 60%; filter: sepia(0.28) saturate(1.15) contrast(1.04) brightness(0.96); }
+  .hero-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, rgb(42 26 18 / 0.45)); mix-blend-mode: multiply; }
+  .badge {
+    position: absolute; z-index: 3; top: clamp(1rem, 4vw, 2.5rem); right: clamp(1rem, 5vw, 4rem);
+    width: clamp(7.5rem, 16vw, 9.5rem); aspect-ratio: 1; border-radius: 50%;
+    display: grid; place-content: center; text-align: center; gap: 0.15rem;
+    background: var(--tomato); color: #fff; rotate: 9deg;
+    box-shadow: 0 0 0 4px var(--tomato), 0 0 0 5px rgb(255 255 255 / 0.6), 0 10px 24px rgb(42 26 18 / 0.35);
+    animation: wobble 6s ease-in-out infinite;
+  }
+  .badge.is-closed { background: var(--espresso); box-shadow: 0 0 0 4px var(--espresso), 0 0 0 5px rgb(255 255 255 / 0.5), 0 10px 24px rgb(42 26 18 / 0.35); }
+  .badge-top { font-family: var(--serif); font-variation-settings: 'SOFT' 100; font-weight: 700; font-size: clamp(1.05rem, 2.2vw, 1.3rem); line-height: 1; }
+  .badge-time { font-size: 0.82rem; font-weight: 600; letter-spacing: 0.04em; }
+  @keyframes wobble { 50% { rotate: 5deg; } }
+  @media (prefers-reduced-motion: reduce) { .badge { animation: none; } }
+
+  .hero-copy { position: relative; z-index: 2; margin-top: clamp(-9rem, -14vw, -4rem); }
+  .hero h1 {
+    background: var(--paper); padding: clamp(1.1rem, 3vw, 2rem) clamp(1.1rem, 3vw, 2.25rem) clamp(1.2rem, 3vw, 2rem);
+    max-width: 17ch; font-size: clamp(2.5rem, 7.4vw, 6.2rem); font-weight: 650;
+    box-shadow: 0 20px 40px -24px rgb(42 26 18 / 0.5);
+  }
+  .scribble { position: relative; white-space: nowrap; }
+  .scribble svg { position: absolute; left: -2%; right: -2%; bottom: -0.16em; width: 104%; height: 0.28em; overflow: visible; }
+  .scribble path { fill: none; stroke: var(--tomato); stroke-width: 4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .hero-foot { display: grid; gap: 1.5rem; padding: 1.75rem 0 0 clamp(0rem, 6vw, 6rem); max-width: 60rem; }
+  .hero-foot p { max-width: 34rem; color: var(--brown); font-size: 1.1rem; }
+  .hero-links { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; }
+  .btn-ink {
+    display: inline-block; padding: 0.85rem 1.4rem; background: var(--espresso); color: var(--paper);
+    text-decoration: none; font-weight: 600; border-radius: 4px 14px 4px 14px; transition: background 0.2s, translate 0.2s;
+  }
+  .btn-ink:hover { background: var(--tomato-ink); translate: 0 -2px; }
+  .link-tel { font-family: var(--serif); font-variation-settings: 'SOFT' 100; font-size: 1.35rem; font-weight: 600; text-decoration-color: var(--tomato); text-underline-offset: 5px; text-decoration-thickness: 2px; }
+  @media (min-width: 860px) { .hero-foot { grid-template-columns: 1fr auto; align-items: end; } }
+
+  /* Specials: chalkboard */
+  .specials { display: grid; gap: 2.5rem; padding-block: clamp(4rem, 9vw, 7rem) clamp(3rem, 6vw, 5rem); align-items: center; }
+  @media (min-width: 860px) { .specials { grid-template-columns: 1.15fr 0.85fr; gap: 4rem; } }
+  .board {
+    position: relative; rotate: -1.4deg;
+    padding: clamp(1.5rem, 4vw, 2.5rem) clamp(1.4rem, 4vw, 2.75rem);
+    color: #f3efe4; font-family: 'Caveat', cursive; font-weight: 600;
+    background:
+      radial-gradient(60% 40% at 20% 20%, rgb(255 255 255 / 0.06), transparent 70%),
+      radial-gradient(50% 50% at 80% 70%, rgb(255 255 255 / 0.05), transparent 70%),
+      #24302a;
+    border: 14px solid #7a4e2f;
+    border-image: linear-gradient(135deg, #8a5a37, #5e3a22 40%, #8b5b38 70%, #5a371f) 1;
+    box-shadow: inset 0 0 40px rgb(0 0 0 / 0.45), 0 22px 40px -18px rgb(42 26 18 / 0.6);
+  }
+  .chalk-title { font-family: 'Caveat', cursive; font-weight: 600; font-size: clamp(2.5rem, 6vw, 3.6rem); letter-spacing: 0; color: #fff7e0; line-height: 1; }
+  .board ul { list-style: none; padding: 0; margin-top: 1.25rem; display: grid; gap: 0.9rem; }
+  .board li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font-size: clamp(1.45rem, 3.4vw, 1.85rem); line-height: 1.15; border-bottom: 1px dashed rgb(243 239 228 / 0.25); padding-bottom: 0.6rem; }
+  .board small { font-size: 0.8em; opacity: 0.8; }
+  .chalk-price { color: #ffd97a; white-space: nowrap; }
+  .chalk-foot { margin-top: 1.1rem; text-align: right; font-size: 1.5rem; color: #c9e2c0; rotate: -3deg; }
+  .specials-note p:not(.kicker) { margin-top: 0.75rem; font-size: 1.15rem; color: var(--brown); max-width: 28rem; }
+
+  /* Menu: printed card */
+  .menu-wrap { padding-block: clamp(2rem, 5vw, 4rem) clamp(4rem, 9vw, 7rem); background: linear-gradient(transparent 22%, #ecdfca 22%); }
+  .menu-card {
+    background: var(--paper); padding: clamp(1.5rem, 5vw, 4.5rem) clamp(1.25rem, 5vw, 4.5rem);
+    border: 1px solid var(--line); outline: 1px solid var(--line); outline-offset: -10px;
+    box-shadow: 0 30px 60px -40px rgb(42 26 18 / 0.55);
+  }
+  .menu-head { text-align: center; display: grid; justify-items: center; gap: 0.6rem; }
+  .menu-head h2 { font-size: clamp(3rem, 10vw, 6.5rem); font-style: italic; font-weight: 500; letter-spacing: -0.035em; }
+  .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 1.1rem; font-size: 0.85rem; color: var(--muted); }
+  .menu-cols { display: grid; gap: 2.75rem 4.5rem; margin-top: clamp(2rem, 5vw, 3.5rem); }
+  @media (min-width: 860px) { .menu-cols { grid-template-columns: 1fr 1fr; } .menu-sec:nth-child(even) { margin-top: 3rem; } }
+  .menu-sec h3 { font-size: 1.9rem; font-weight: 600; padding-bottom: 0.6rem; border-bottom: 2px solid var(--espresso); display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; }
+  .menu-sec h3 span { font-family: var(--sans); font-size: 0.82rem; font-weight: 400; font-style: italic; letter-spacing: 0; color: var(--muted); }
+  .menu-sec ul { list-style: none; padding: 0; }
+  .menu-sec li { padding-block: 0.85rem; border-bottom: 1px solid var(--line); }
+  .item { display: flex; align-items: baseline; gap: 0.5rem; font-weight: 600; }
+  .item-name { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem; }
+  .dots { flex: 1; min-width: 1.5rem; border-bottom: 2px dotted rgb(42 26 18 / 0.45); translate: 0 -0.3em; }
+  .item-price { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .item-desc { font-size: 0.92rem; color: var(--muted); margin-top: 0.15rem; max-width: 30rem; }
+  .tag {
+    display: inline-grid; place-items: center; min-width: 1.45rem; height: 1.45rem; padding: 0 0.3rem;
+    border: 1.5px solid var(--sage-ink); border-radius: 999px; color: var(--sage-ink);
+    font-size: 0.62rem; font-weight: 700; letter-spacing: 0.02em; text-decoration: none; cursor: help;
+  }
+  .menu-foot { margin-top: 2.5rem; text-align: center; font-size: 0.9rem; font-style: italic; color: var(--muted); }
+
+  /* Story: oversized year behind, taped photo overlapping the text */
+  .story { padding-block: clamp(4rem, 10vw, 8rem); overflow: hidden; }
+  .story-grid { position: relative; display: grid; gap: 2.5rem; }
+  @media (min-width: 860px) { .story-grid { grid-template-columns: 5fr 7fr; gap: 0; align-items: start; } }
+  .story-grid::before {
+    content: '2016';
+    position: absolute; right: -2%; top: -0.35em; z-index: 0; pointer-events: none;
+    font-family: var(--serif); font-variation-settings: 'SOFT' 100; font-weight: 800; font-size: clamp(8rem, 28vw, 22rem);
+    line-height: 1; letter-spacing: -0.06em; color: #eadcc6;
+  }
+  .story-photo { position: relative; z-index: 2; rotate: -3deg; background: #fff; padding: 0.7rem 0.7rem 0; box-shadow: 0 24px 40px -22px rgb(42 26 18 / 0.6); max-width: 24rem; justify-self: center; }
+  .story-photo::before { content: ''; position: absolute; top: -14px; left: 50%; translate: -50% 0; rotate: 4deg; width: 110px; height: 30px; background: rgb(214 196 160 / 0.75); }
+  .story-photo :global(img) { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; filter: sepia(0.3) saturate(1.1) contrast(1.05); }
+  .story-photo figcaption { font-size: 0.85rem; padding: 0.6rem 0.2rem 0.8rem; color: var(--muted); font-style: italic; }
+  .story-text { position: relative; z-index: 1; background: var(--cream); }
+  @media (min-width: 860px) { .story-text { margin: 7rem 0 0 -3rem; padding: 2.5rem 0 2.5rem 5.5rem; } }
+  .story-text h2 { font-size: clamp(2rem, 4.4vw, 3.3rem); margin: 0.6rem 0 1.25rem; max-width: 18ch; }
+  .story-text p:not(.kicker) { max-width: 36rem; margin-top: 1rem; color: var(--brown); }
+  .story-text .sig { font-family: var(--serif); font-variation-settings: 'SOFT' 100; font-style: italic; font-size: 1.3rem; color: var(--espresso); }
+
+  /* Instagram-style grid */
+  .gram { padding-bottom: clamp(4rem, 9vw, 7rem); }
+  .gram-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem 2rem; margin-bottom: 1.5rem; }
+  .gram-head h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); }
+  .gram-head p { font-weight: 600; color: var(--tomato-ink); }
+  .gram-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }
+  @media (min-width: 700px) { .gram-grid { grid-template-columns: repeat(3, 1fr); gap: 0.75rem; } }
+  .tile { position: relative; aspect-ratio: 1; overflow: hidden; background: var(--brown); }
+  .tile :global(img) {
+    width: 100%; height: 100%; object-fit: cover; object-position: var(--pos);
+    transform-origin: var(--pos); scale: var(--zoom);
+    filter: sepia(0.3) saturate(1.15) contrast(1.05); transition: scale 0.6s cubic-bezier(.2,.7,.2,1);
+  }
+  .tile:hover :global(img) { scale: calc(var(--zoom) * 1.06); }
+  .tile-text { background: var(--sage); display: grid; place-items: center; padding: 1rem; }
+  .tile-text p { font-family: var(--serif); font-variation-settings: 'SOFT' 100; font-weight: 600; font-size: clamp(1.05rem, 2.6vw, 1.7rem); line-height: 1.15; color: #1f2a19; text-align: center; rotate: -2deg; }
+  @media (min-width: 700px) { .tile:nth-child(2) { translate: 0 1.5rem; } .tile:nth-child(5) { translate: 0 1.5rem; } }
+
+  /* Visit */
+  .visit { background: var(--espresso); color: var(--cream); padding-block: clamp(4rem, 9vw, 7rem); }
+  .visit-grid { display: grid; gap: 3rem; }
+  @media (min-width: 860px) { .visit-grid { grid-template-columns: 0.9fr 1.1fr; gap: 5rem; align-items: center; } }
+  .visit h2 { font-size: clamp(2.2rem, 5vw, 3.6rem); }
+  .visit address { font-style: normal; font-family: var(--serif); font-variation-settings: 'SOFT' 100; font-size: 1.5rem; line-height: 1.3; margin-top: 1.25rem; }
+  .visit-info > p a { font-weight: 600; font-size: 1.2rem; text-decoration-color: var(--tomato); text-underline-offset: 4px; }
+  .visit-info > p { margin-top: 0.75rem; }
+  .visit .small { font-size: 0.95rem; color: #d9c8b4; max-width: 26rem; }
+  .hours { margin-top: 2rem; width: 100%; max-width: 26rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .hours th, .hours td { padding: 0.55rem 0.75rem; border-bottom: 1px solid rgb(244 236 223 / 0.16); text-align: left; font-weight: 400; }
+  .hours td { text-align: right; }
+  .hours tr.is-today { background: var(--cream); color: var(--espresso); font-weight: 600; }
+  .hours tr.is-today th, .hours tr.is-today td { font-weight: 600; }
+  .hours :global(.today-tag) { margin-left: 0.4rem; font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; background: var(--tomato-ink); color: #fff; padding: 0.15rem 0.45rem; border-radius: 999px; vertical-align: 0.1em; }
+  .map { rotate: 1.5deg; background: #efe4d2; padding: 0.6rem; box-shadow: 0 30px 50px -25px rgb(0 0 0 / 0.6); }
+  .map svg { width: 100%; height: auto; }
+  .map .river { fill: none; stroke: #9fb3a0; stroke-width: 26; stroke-linecap: round; }
+  .map .roads path { fill: none; stroke: #fbf6ee; stroke-width: 16; stroke-linecap: round; }
+  .map .lanes path { fill: none; stroke: #fbf6ee; stroke-width: 9; stroke-linecap: round; stroke-dasharray: 1 0; }
+  .map text { font: italic 600 15px var(--serif); fill: #5a3a28; }
+  .map .river-label { fill: #4f5d44; }
+  .map .park rect { fill: #4f5d44; }
+  .map .park text { fill: #fff; font: 700 18px var(--sans); }
+  .map .pin circle { fill: var(--tomato); stroke: #fff; stroke-width: 3; }
+  .map .pin text { fill: #fff; font: 700 12px var(--sans); }
+  .map figcaption { font-size: 0.85rem; font-style: italic; color: var(--muted); padding: 0.5rem 0.25rem 0.1rem; }
+
+  .foot { padding-block: 2.5rem; background: #1c110b; color: #d9c8b4; font-size: 0.9rem; }
+  .foot-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.75rem 2rem; }
+  .foot-brand { font-family: var(--serif); font-variation-settings: 'SOFT' 100; font-size: 1.4rem; font-weight: 700; color: var(--cream); }
+  .foot-brand i { color: var(--tomato); font-weight: 400; }
+  .foot a { color: var(--cream); }
+</style>

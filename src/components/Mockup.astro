@@ -1,65 +1,42 @@
 ---
-// A picture of an example website, drawn with HTML/CSS. Text and colours
-// come from src/data/demos.ts; photos from src/assets/demos/ (via
-// src/data/demoPhotos.ts), falling back to an icon if a photo is missing.
-//   <Mockup kind="cafe" />                    browser window, demo colours
+// A real screenshot of one of the demo websites, shown inside a device frame.
+// Screenshots live in src/assets/demos/screens/{slug}-desktop.png and
+// {slug}-mobile.png. Retake them whenever a demo page changes.
+//   <Mockup kind="cafe" />                     browser window
 //   <Mockup kind="cafe" device="laptop" mono /> laptop, black and white
-//   <Mockup kind="trades" device="phone" />   phone
+//   <Mockup kind="trades" device="phone" />    phone
 import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import { demoBySlug, type DemoKind } from '../data/demos';
-import { demoPhoto } from '../data/demoPhotos';
 
 interface Props {
   kind?: DemoKind;
   device?: 'browser' | 'laptop' | 'phone';
-  mono?: boolean;   // greyscale version, matching Veniso's own branding
+  mono?: boolean; // greyscale version, matching Veniso's own branding
   class?: string;
 }
 const { kind = 'cafe', device = 'browser', mono = false, class: cls } = Astro.props;
-const ex = demoBySlug(kind);
-const t = mono
-  ? { bg: '#ffffff', surface: '#f1f1f1', ink: '#111111', muted: '#5a5a5a', accent: '#111111', accentInk: '#ffffff', picFrom: '#6b6b6b', picTo: '#111111', font: 'sans' }
-  : ex.theme;
-const style = [
-  `--m-bg:${t.bg}`, `--m-surface:${t.surface}`, `--m-ink:${t.ink}`, `--m-muted:${t.muted}`,
-  `--m-accent:${t.accent}`, `--m-accent-ink:${t.accentInk}`, `--m-pic-from:${t.picFrom}`, `--m-pic-to:${t.picTo}`,
-].join(';');
+const demo = demoBySlug(kind);
 const phone = device === 'phone';
-const heroPhoto = demoPhoto(kind, 'hero');
-const aboutPhoto = demoPhoto(kind, 'about');
-const label = `Example ${phone ? 'mobile' : 'desktop'} website design for a ${ex.category.toLowerCase()} business`;
+
+const shots = import.meta.glob<{ default: ImageMetadata }>('../assets/demos/screens/*.{png,jpg,webp}', { eager: true });
+const key = Object.keys(shots).find((p) => p.includes(`/${kind}-${phone ? 'mobile' : 'desktop'}.`));
+const shot = key ? shots[key].default : undefined;
+const label = `Screenshot of the ${demo.name} demo website on a ${phone ? 'phone' : 'desktop'}`;
 ---
 
-<div class:list={['mockup', device, { serif: t.font === 'serif', mono }, cls]} style={style} role="img" aria-label={label}>
+<div class:list={['mockup', device, { mono }, cls]} role="img" aria-label={label}>
   <div class="screen">
-    {phone ? <div class="notch"></div> : <div class="chrome"><i></i><i></i><i></i><span>{ex.url}</span></div>}
-    <div class="site" aria-hidden="true">
-      <div class="nav">
-        <strong>{ex.name}</strong>
-        {phone ? <span class="burger"></span> : <span class="links"><span>Home</span><span>About</span><span>Contact</span><span class="nav-btn">{ex.cta}</span></span>}
-      </div>
-      <div class="hero">
-        <div class="copy">
-          <p class="h">{ex.headline}</p>
-          <p class="s">{ex.sub}</p>
-          <span class="b">{ex.cta}</span>
-        </div>
-        <div class:list={['pic', { photo: heroPhoto }]}>
-          {heroPhoto
-            ? <Image src={heroPhoto} alt="" widths={[320, 640]} sizes={phone ? '220px' : '(min-width: 900px) 320px, 45vw'} />
-            : <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" set:html={ex.icon} />}
-        </div>
-      </div>
-      <div class="cards">
-        {ex.cards.map((c, i) => (
-          <div class="c">
-            {i === 0 && aboutPhoto
-              ? <span class="ph photo"><Image src={aboutPhoto} alt="" widths={[200, 400]} sizes="160px" /></span>
-              : <span class="ph"></span>}
-            <span>{c}</span>
-          </div>
-        ))}
-      </div>
+    {phone ? <div class="notch" aria-hidden="true"></div> : <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>{demo.url}</span></div>}
+    <div class="shot">
+      {shot && (
+        <Image
+          src={shot}
+          alt=""
+          widths={phone ? [240, 400] : [480, 760, 1100]}
+          sizes={phone ? '(min-width: 900px) 220px, 30vw' : '(min-width: 900px) 640px, 92vw'}
+        />
+      )}
     </div>
   </div>
   {device === 'laptop' && <div class="base" aria-hidden="true"></div>}
@@ -68,7 +45,7 @@ const label = `Example ${phone ? 'mobile' : 'desktop'} website design for a ${ex
 <style>
   .mockup { container-type: inline-size; width: 100%; }
   .screen {
-    background: var(--m-bg);
+    background: #fff;
     border: 1px solid rgb(0 0 0 / 0.1);
     border-radius: 14px;
     overflow: hidden;
@@ -76,46 +53,23 @@ const label = `Example ${phone ? 'mobile' : 'desktop'} website design for a ${ex
   }
   .chrome {
     display: flex; align-items: center; gap: 1.2cqi;
-    padding: 2.2cqi 3cqi;
+    padding: 2cqi 3cqi;
     background: #f2f2f2;
     border-bottom: 1px solid #e3e3e3;
   }
-  .chrome i { width: 2cqi; height: 2cqi; border-radius: 50%; background: #cfcfcf; }
+  .chrome i { width: 1.8cqi; height: 1.8cqi; border-radius: 50%; background: #cfcfcf; }
   .chrome span {
-    flex: 1; margin-left: 2cqi; padding: 0.6cqi 2.5cqi;
-    font-size: 2.4cqi; color: #666; background: #fff;
+    flex: 1; margin-left: 2cqi; padding: 0.5cqi 2.5cqi;
+    font-size: 2.2cqi; color: #666; background: #fff;
     border: 1px solid #e3e3e3; border-radius: 999px;
   }
-  .site { padding: 4cqi; display: grid; gap: 4cqi; color: var(--m-ink); }
-  .serif .h, .serif .nav strong { font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif; letter-spacing: -0.01em; }
-  .nav { display: flex; justify-content: space-between; align-items: center; font-size: 3cqi; }
-  .links { display: flex; align-items: center; gap: 3cqi; color: var(--m-muted); font-size: 2.4cqi; }
-  .nav-btn { padding: 0.9cqi 2.2cqi; border-radius: 999px; background: var(--m-accent); color: var(--m-accent-ink); font-weight: 600; }
-  .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 4cqi; align-items: center; }
-  .h { font-size: 5.6cqi; font-weight: 700; line-height: 1.1; letter-spacing: -0.03em; max-width: none; }
-  .s { font-size: 2.7cqi; color: var(--m-muted); margin-top: 1.6cqi; max-width: none; }
-  .b {
-    display: inline-block; margin-top: 3cqi; padding: 1.6cqi 3.2cqi;
-    font-size: 2.5cqi; font-weight: 600; color: var(--m-accent-ink); background: var(--m-accent); border-radius: 999px;
-  }
-  .pic {
-    aspect-ratio: 4 / 3; border-radius: 2.4cqi;
-    display: grid; place-items: center; color: #fff;
-    background:
-      radial-gradient(70% 70% at 30% 20%, rgb(255 255 255 / 0.22), transparent 70%),
-      linear-gradient(135deg, var(--m-pic-from), var(--m-pic-to));
-  }
-  .pic svg { width: 40%; height: 40%; }
-  .photo { overflow: hidden; background: var(--m-surface); }
-  .photo img { width: 100%; height: 100%; object-fit: cover; }
-  .mono .photo img { filter: grayscale(1) contrast(1.05); }
-  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.4cqi; }
-  .c { display: grid; gap: 1.4cqi; font-size: 2.5cqi; font-weight: 600; color: var(--m-ink); }
-  .ph { aspect-ratio: 16 / 10; border-radius: 1.6cqi; background: var(--m-surface); border: 1px solid rgb(0 0 0 / 0.05); }
+  .shot { aspect-ratio: 16 / 10; background: #eee; overflow: hidden; }
+  .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .mono .shot img { filter: grayscale(1) contrast(1.05); }
 
   /* Laptop: dark bezel + base */
   .laptop .screen { border: 2cqi solid #161616; border-bottom-width: 3cqi; border-radius: 3cqi 3cqi 0 0; box-shadow: none; }
-  .laptop .chrome { padding: 1.6cqi 2.4cqi; }
+  .laptop .chrome { padding: 1.4cqi 2.4cqi; }
   .base {
     position: relative;
     height: 2.6cqi; margin: 0 -6cqi;
@@ -130,17 +84,7 @@ const label = `Example ${phone ? 'mobile' : 'desktop'} website design for a ${ex
 
   /* Phone */
   .phone { max-width: 15rem; }
-  .phone .screen { border: 0.9cqi solid #111; border-radius: 10cqi; padding-top: 3cqi; }
-  .notch { width: 30%; height: 3.5cqi; margin: 0 auto 2cqi; border-radius: 999px; background: #111; }
-  .phone .site { padding: 5cqi 6cqi 8cqi; gap: 6cqi; }
-  .phone .nav { font-size: 6cqi; }
-  .burger { width: 6cqi; height: 0.9cqi; background: var(--m-ink); box-shadow: 0 2cqi 0 var(--m-ink), 0 -2cqi 0 var(--m-ink); }
-  .phone .hero { grid-template-columns: 1fr; gap: 6cqi; }
-  .phone .pic { order: -1; border-radius: 5cqi; }
-  .phone .h { font-size: 10cqi; }
-  .phone .s { font-size: 5.5cqi; margin-top: 3cqi; }
-  .phone .b { font-size: 5.5cqi; padding: 3cqi 6cqi; margin-top: 5cqi; }
-  .phone .cards { grid-template-columns: 1fr 1fr; gap: 4cqi; }
-  .phone .c { font-size: 5cqi; gap: 2cqi; }
-  .phone .c:nth-child(3) { display: none; }
+  .phone .screen { border: 2.4cqi solid #111; border-radius: 11cqi; background: #111; }
+  .notch { position: relative; z-index: 1; width: 32%; height: 4.5cqi; margin: 0 auto -6.5cqi; border-radius: 999px; background: #111; translate: 0 2cqi; }
+  .phone .shot { aspect-ratio: 390 / 780; border-radius: 8.5cqi; }
 </style>

@@ -1,0 +1,563 @@
+---
+// Demo website: Maison Elm, a fictional independent hair salon.
+// Direction: calm, minimal luxury. Lots of white space, very large serif type.
+// Names, prices and the booking widget are invented; nothing is booked.
+import '@fontsource/cormorant-garamond/300.css';
+import '@fontsource/cormorant-garamond/400.css';
+import '@fontsource/cormorant-garamond/400-italic.css';
+import '@fontsource/cormorant-garamond/500.css';
+import '@fontsource-variable/jost';
+import { Image } from 'astro:assets';
+import DemoLayout from '../../layouts/DemoLayout.astro';
+import roomImg from '../../assets/demos/salon-hero.png';
+import clientImg from '../../assets/demos/salon-about.png';
+
+const PHONE = '01632 960 789';
+const TEL = 'tel:+441632960789';
+
+type Tiered = { name: string; note?: string; prices: [string, string, string] };
+type Flat = { name: string; note?: string; price: string };
+const tabs: { id: string; label: string; intro: string; tiered?: Tiered[]; flat?: Flat[] }[] = [
+  {
+    id: 'hair', label: 'Hair', intro: 'Every cut starts with a proper conversation and ends with a finish you can recreate at home.',
+    tiered: [
+      { name: 'Restyle', note: 'A real change, with time to plan it', prices: ['£58', '£68', '£85'] },
+      { name: 'Cut & finish', prices: ['£48', '£58', '£72'] },
+      { name: 'Curly cut', note: 'Dry cut, shaped curl by curl. 90 minutes', prices: ['£62', '£74', '£92'] },
+      { name: 'Short cut', note: 'Above the collar', prices: ['£32', '£38', '£46'] },
+      { name: 'Blow-dry', prices: ['£30', '£36', '£44'] },
+      { name: 'Fringe tidy', note: 'Between cuts, on us', prices: ['free', 'free', 'free'] },
+    ],
+  },
+  {
+    id: 'colour', label: 'Colour', intro: 'Quiet, lived-in colour that grows out softly. A patch test is needed 48 hours before your first colour.',
+    tiered: [
+      { name: 'Root colour', prices: ['£62', '£70', '£82'] },
+      { name: 'Full-head colour', prices: ['£78', '£88', '£102'] },
+      { name: 'Half-head foils', prices: ['£98', '£112', '£132'] },
+      { name: 'Full-head foils', prices: ['£128', '£145', '£168'] },
+      { name: 'Hand-painted balayage', note: 'Includes toner', prices: ['£150', '£170', '£198'] },
+      { name: 'Gloss', note: 'Shine and tone between colours', prices: ['£36', '£40', '£48'] },
+    ],
+  },
+  {
+    id: 'brows', label: 'Brows & Lashes', intro: 'With Freya, Wednesdays to Saturdays. Patch test needed for tints and lifts.',
+    flat: [
+      { name: 'Brow shape', price: '£16' },
+      { name: 'Brow shape & tint', price: '£24' },
+      { name: 'Brow lamination', note: 'Includes shape and tint', price: '£48' },
+      { name: 'Lash lift & tint', price: '£55' },
+      { name: 'Lash tint', price: '£18' },
+    ],
+  },
+  {
+    id: 'treatments', label: 'Treatments', intro: 'Add one to any appointment, or book on its own for half an hour of nothing much.',
+    flat: [
+      { name: 'Bond-repair treatment', note: 'For colour-tired hair', price: '£30' },
+      { name: 'Scalp ritual', note: 'Twenty minutes of massage and steam', price: '£28' },
+      { name: 'Deep-conditioning mask', price: '£18' },
+      { name: 'Smoothing treatment', note: 'Lasts around three months', price: 'from £180' },
+    ],
+  },
+];
+
+const team = [
+  { initial: 'E', name: 'Elodie Marsh', role: 'Director · founder', focus: 'Precision bobs, and growing out the ones that went wrong elsewhere.', since: 'Opened Maison Elm in 2019', tone: 'clay' },
+  { initial: 'T', name: 'Tom Achebe', role: 'Senior stylist', focus: 'Curls and coils, cut dry and shaped as they actually sit.', since: 'With us since 2020', tone: 'sage' },
+  { initial: 'F', name: 'Freya Lund', role: 'Stylist & colourist', focus: 'Soft blondes, glosses, and brows that look like yours, only better.', since: 'With us since 2022', tone: 'sand' },
+];
+
+const marquee: ({ img: typeof roomImg; pos: string; alt: string } | { word: string })[] = [
+  { img: roomImg, pos: '35% 50%', alt: 'A round oak mirror above a styling chair' },
+  { word: 'cut' },
+  { img: clientImg, pos: '55% 55%', alt: 'Soft brown waves, freshly finished' },
+  { word: 'colour' },
+  { img: roomImg, pos: '5% 50%', alt: 'Shelves of amber product bottles' },
+  { word: 'care' },
+  { img: clientImg, pos: '15% 30%', alt: 'An olive tree by the mirror' },
+  { word: 'quiet' },
+  { img: roomImg, pos: '92% 70%', alt: 'Potted plants by the linen curtains' },
+  { word: 'time' },
+];
+
+const bookable = ['Cut & finish', 'Restyle', 'Curly cut', 'Root colour', 'Balayage', 'Brow lamination'];
+const times = ['9.30', '11.00', '1.30', '3.00', '5.30'];
+---
+
+<DemoLayout slug="salon" themeColor="#f5f1ea" description="a calm, minimal salon website with a tabbed price list by stylist level, the team, and a simple booking flow.">
+  <header class="top">
+    <div class="wrap top-row">
+      <nav aria-label="Salon" class="top-nav">
+        <a href="#prices">Prices</a>
+        <a href="#team">Team</a>
+        <a href="#first-visit">First visit</a>
+      </nav>
+      <a href="#top" class="mark">Maison <em>Elm</em></a>
+      <a href="#book" class="top-book">Book a visit</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="label"><span class="num">N° 3</span> Cooper’s Yard, Saxby Wick</p>
+          <h1 id="hero-title">Unhurried <em>hair,</em> quietly done.</h1>
+          <div class="hero-foot">
+            <span class="rule" aria-hidden="true"></span>
+            <p>A small salon of three chairs in a converted ironmonger’s. Cuts, colour and brows, at a pace that lets you actually breathe.</p>
+          </div>
+          <p class="hero-links">
+            <a href="#book" class="line-link">Book a visit</a>
+            <a href={TEL} class="quiet-link">{PHONE}</a>
+          </p>
+        </div>
+        <figure class="hero-photo">
+          <Image src={clientImg} alt="A client with long, glossy brown waves sits in a sage velvet chair, facing an arched mirror" widths={[420, 640, 928]} sizes="(min-width: 900px) 40vw, 90vw" loading="eager" fetchpriority="high" />
+          <figcaption><span class="num">fig. 01</span> Saturday, after a gloss with Freya</figcaption>
+        </figure>
+        <p class="est" aria-hidden="true">Est. 2019</p>
+      </div>
+    </section>
+
+    <section class="prices" id="prices" aria-labelledby="prices-title">
+      <div class="wrap">
+        <div class="prices-head">
+          <p class="label"><span class="num">02</span> Prices</p>
+          <h2 id="prices-title">The menu</h2>
+          <p class="prices-sub">Prices depend on who you see. Every stylist trained here, so the difference is experience, not care.</p>
+        </div>
+
+        <div class="tabs" data-tabs>
+          <div class="tablist" role="tablist" aria-label="Treatment types" hidden>
+            {tabs.map((t, i) => (
+              <button type="button" role="tab" id={`tab-${t.id}`} aria-controls={`panel-${t.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{t.label}</button>
+            ))}
+          </div>
+          {tabs.map((t) => (
+            <section class="panel" id={`panel-${t.id}`} role="tabpanel" aria-labelledby={`tab-${t.id}`} tabindex="0">
+              <h3 class="panel-title">{t.label}</h3>
+              <p class="panel-intro">{t.intro}</p>
+              {t.tiered ? (
+                <table class="price-table">
+                  <caption class="sr-only">{t.label} prices by stylist level</caption>
+                  <thead><tr><th scope="col"><span class="sr-only">Treatment</span></th><th scope="col">Stylist</th><th scope="col">Senior</th><th scope="col">Director</th></tr></thead>
+                  <tbody>
+                    {t.tiered.map((r) => (
+                      <tr>
+                        <th scope="row">{r.name}{r.note && <span>{r.note}</span>}</th>
+                        {r.prices.map((p) => <td>{p}</td>)}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : (
+                <table class="price-table flat">
+                  <caption class="sr-only">{t.label} prices</caption>
+                  <thead><tr><th scope="col"><span class="sr-only">Treatment</span></th><th scope="col">Price</th></tr></thead>
+                  <tbody>
+                    {t.flat!.map((r) => (
+                      <tr>
+                        <th scope="row">{r.name}{r.note && <span>{r.note}</span>}</th>
+                        <td>{r.price}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </section>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="team" id="team" aria-labelledby="team-title">
+      <div class="wrap">
+        <p class="label"><span class="num">03</span> The team</p>
+        <h2 id="team-title">Three chairs, <em>three</em> people.</h2>
+        <ul class="team-grid">
+          {team.map((p) => (
+            <li class={`person tone-${p.tone}`} data-reveal>
+              <span class="monogram" aria-hidden="true">{p.initial}</span>
+              <p class="role">{p.role}</p>
+              <h3>{p.name}</h3>
+              <p class="focus">{p.focus}</p>
+              <p class="since">{p.since}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="gallery" aria-label="Around the salon">
+      <div class="marquee">
+        <ul class="marquee-track">
+          {[0, 1].map((copy) => marquee.map((m) => (
+            'word' in m
+              ? <li class="m-word" aria-hidden="true">{m.word}</li>
+              : <li class="m-img" aria-hidden={copy === 1 ? 'true' : undefined} style={`--pos:${m.pos}`}>
+                  <Image src={m.img} alt={copy === 1 ? '' : m.alt} widths={[320, 520]} sizes="260px" />
+                </li>
+          )))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="book" id="book" aria-labelledby="book-title">
+      <div class="wrap book-grid">
+        <div class="book-intro">
+          <p class="label"><span class="num">04</span> Book</p>
+          <h2 id="book-title">Choose a time that <em>suits you.</em></h2>
+          <p>Tuesday to Saturday, with late appointments until 8 on Thursdays. Prefer to talk it through? Call {PHONE}.</p>
+        </div>
+
+        <form class="booker" id="booker" novalidate>
+          <fieldset>
+            <legend><span class="step">i.</span> Treatment</legend>
+            <div class="choices">
+              {bookable.map((b) => (
+                <label class="choice"><input type="radio" name="service" value={b} /><span>{b}</span></label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend><span class="step">ii.</span> Day</legend>
+            <div class="choices days" data-days>
+              <p class="hint">Turn on JavaScript to see available days, or call us.</p>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend><span class="step">iii.</span> Time</legend>
+            <div class="choices">
+              {times.map((t) => (
+                <label class="choice"><input type="radio" name="time" value={t} /><span>{t}</span></label>
+              ))}
+            </div>
+          </fieldset>
+          <div class="book-foot">
+            <p class="summary" data-summary aria-live="polite">Pick a treatment, a day and a time.</p>
+            <button type="submit">Request this time</button>
+          </div>
+          <div class="confirm" data-confirm hidden tabindex="-1">
+            <p class="confirm-mark" aria-hidden="true">✓</p>
+            <h3>Pencilled in. <em>(Not really.)</em></h3>
+            <p data-confirm-text></p>
+            <p class="confirm-small">This is a demo, so nothing was booked. On a real Veniso website this would connect to the salon’s own booking system.</p>
+            <button type="button" class="line-link" data-again>Start again</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="first" id="first-visit" aria-labelledby="first-title">
+      <div class="first-photo">
+        <Image src={roomImg} alt="The front room at Maison Elm: two cream chairs, round oak mirrors, linen curtains and a fiddle-leaf fig" widths={[640, 960, 1264]} sizes="(min-width: 900px) 55vw, 100vw" />
+      </div>
+      <div class="first-body">
+        <p class="label"><span class="num">05</span> First visit?</p>
+        <h2 id="first-title">Come for a <em>chat</em> first. It’s free.</h2>
+        <ol class="first-list">
+          <li><h3>Consultation</h3><p>Fifteen minutes with your stylist, no obligation. Bring photos of hair you love, and hair you don’t.</p></li>
+          <li><h3>Patch test</h3><p>Needed at least 48 hours before any colour, tint or lash lift. Pop in any time we’re open; it takes five minutes.</p></li>
+          <li><h3>On the day</h3><p>Arrive as you are. Tea is loose-leaf, the Wi-Fi is “elm-guest”, and nobody will make you talk if you’d rather not.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="visit wrap" aria-labelledby="visit-title">
+      <h2 id="visit-title" class="sr-only">Visit</h2>
+      <address>
+        <span class="label">Find us</span>
+        3 Cooper’s Yard<br />Saxby Wick FX7 1EA
+      </address>
+      <div>
+        <span class="label">Call</span>
+        <a href={TEL}>{PHONE}</a>
+      </div>
+      <div class="opening">
+        <span class="label">Open</span>
+        <dl>
+        <div><dt>Tue, Wed, Fri</dt><dd>9 – 6</dd></div>
+        <div><dt>Thursday</dt><dd>10 – 8</dd></div>
+        <div><dt>Saturday</dt><dd>8.30 – 4</dd></div>
+        <div><dt>Sun & Mon</dt><dd>closed</dd></div>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-row">
+      <p class="foot-mark">Maison <em>Elm</em></p>
+      <p>A fictional salon. Demo website designed by <a href="/">Veniso</a>.</p>
+    </div>
+  </footer>
+
+  <script>
+    // ── Tabs: progressive enhancement. Without JS every panel shows.
+    document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+      const list = root.querySelector<HTMLElement>('[role="tablist"]')!;
+      const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+      const panels = tabs.map((t) => document.getElementById(t.getAttribute('aria-controls')!)!);
+      const select = (i: number, focus = false) => {
+        tabs.forEach((t, j) => {
+          const on = i === j;
+          t.setAttribute('aria-selected', String(on));
+          t.tabIndex = on ? 0 : -1;
+          panels[j].hidden = !on;
+        });
+        if (focus) tabs[i].focus();
+      };
+      list.hidden = false;
+      root.classList.add('is-enhanced');
+      select(0);
+      tabs.forEach((t, i) => {
+        t.addEventListener('click', () => select(i));
+        t.addEventListener('keydown', (e) => {
+          const k = e.key;
+          if (k === 'ArrowRight' || k === 'ArrowLeft' || k === 'Home' || k === 'End') {
+            e.preventDefault();
+            const n = k === 'Home' ? 0 : k === 'End' ? tabs.length - 1 : (i + (k === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+            select(n, true);
+          }
+        });
+      });
+    });
+
+    // ── Mock booking: next open days, then a confirm state. Nothing is sent.
+    const form = document.querySelector<HTMLFormElement>('#booker');
+    if (form) {
+      const daysBox = form.querySelector<HTMLElement>('[data-days]')!;
+      const fmtDay = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+      const days: string[] = [];
+      const d = new Date();
+      while (days.length < 8) {
+        d.setDate(d.getDate() + 1);
+        if (d.getDay() !== 0 && d.getDay() !== 1) days.push(fmtDay.format(d));
+      }
+      daysBox.innerHTML = days.map((label) =>
+        `<label class="choice"><input type="radio" name="day" value="${label}" /><span>${label}</span></label>`).join('');
+
+      const summary = form.querySelector<HTMLElement>('[data-summary]')!;
+      const confirm = form.querySelector<HTMLElement>('[data-confirm]')!;
+      const value = (n: string) => (form.querySelector<HTMLInputElement>(`input[name="${n}"]:checked`)?.value ?? '');
+      const update = () => {
+        const s = value('service'), day = value('day'), t = value('time');
+        summary.textContent = s && day && t ? `${s}, ${day} at ${t}` : 'Pick a treatment, a day and a time.';
+      };
+      form.addEventListener('change', update);
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const s = value('service'), day = value('day'), t = value('time');
+        if (!(s && day && t)) {
+          summary.textContent = `Still to choose: ${[!s && 'a treatment', !day && 'a day', !t && 'a time'].filter(Boolean).join(', ')}.`;
+          return;
+        }
+        form.querySelectorAll('fieldset, .book-foot').forEach((el) => ((el as HTMLElement).hidden = true));
+        confirm.querySelector('[data-confirm-text]')!.textContent = `${s}, ${day} at ${t}. We’d send a reminder the day before.`;
+        confirm.hidden = false;
+        confirm.focus();
+      });
+      form.querySelector('[data-again]')!.addEventListener('click', () => {
+        form.reset();
+        form.querySelectorAll('fieldset, .book-foot').forEach((el) => ((el as HTMLElement).hidden = false));
+        confirm.hidden = true;
+        update();
+        form.querySelector<HTMLInputElement>('input')?.focus();
+      });
+    }
+  </script>
+</DemoLayout>
+
+<style>
+  :global(body.demo-salon) {
+    --bg: #f5f1ea;
+    --bg-2: #ece5db;
+    --ink: #1d1b19;
+    --muted: #675f57;
+    --clay: #b5603f;
+    --clay-ink: #94472b;
+    --sage: #a3ad97;
+    --sage-ink: #55624e;
+    --sand: #d9c7ae;
+    --line: #d9d0c3;
+    --serif: 'Cormorant Garamond', 'Cormorant', Garamond, Georgia, serif;
+    --sans: 'Jost Variable', 'Jost', system-ui, sans-serif;
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 350 1.0625rem/1.7 var(--sans);
+  }
+  :global(body.demo-salon) :focus-visible { outline: 1.5px solid var(--clay-ink); outline-offset: 4px; }
+  a { color: inherit; }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 300; line-height: 0.95; letter-spacing: -0.015em; text-wrap: balance; }
+  em { font-style: italic; }
+  h1 em, h2 em, .mark em, .foot-mark em { color: var(--clay-ink); }
+  .wrap { width: min(1240px, 100% - 2.5rem); margin-inline: auto; }
+  .label { font-family: var(--sans); display: flex; align-items: baseline; gap: 0.9rem; font-size: 0.72rem; font-weight: 450; letter-spacing: 0.24em; text-transform: uppercase; color: var(--muted); }
+  .num { font-family: var(--serif); font-style: italic; font-size: 1.1rem; letter-spacing: 0; text-transform: none; color: var(--clay-ink); }
+
+  /* Header */
+  .top { border-bottom: 1px solid var(--line); }
+  .top-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 4.75rem; gap: 1rem; }
+  .top-nav { display: none; gap: 2rem; }
+  .top-nav a, .top-book { font-size: 0.75rem; letter-spacing: 0.22em; text-transform: uppercase; text-decoration: none; }
+  .top-nav a:hover { color: var(--clay-ink); }
+  .mark { grid-column: 2; font-family: var(--serif); font-size: clamp(1.6rem, 4vw, 2rem); font-weight: 400; letter-spacing: 0.02em; text-decoration: none; }
+  .top-book { grid-column: 3; justify-self: end; padding-bottom: 0.2rem; border-bottom: 1px solid currentColor; transition: color 0.3s, border-color 0.3s; }
+  .top-book:hover { color: var(--clay-ink); }
+  @media (min-width: 820px) { .top-nav { display: flex; grid-column: 1; } }
+  @media (max-width: 819px) { .top-row { grid-template-columns: auto 1fr; } .mark { grid-column: 1; } .top-book { grid-column: 2; } }
+
+  /* Hero: huge type left, tall offset image right */
+  .hero { padding-top: clamp(2.5rem, 7vw, 6rem); }
+  .hero-grid { position: relative; display: grid; gap: 3rem; }
+  @media (min-width: 900px) { .hero-grid { grid-template-columns: 7fr 5fr; gap: 0; } }
+  .hero-copy { position: relative; z-index: 2; }
+  .hero h1 { margin-top: 1.75rem; font-size: clamp(4.1rem, 16vw, 10.5rem); line-height: 0.86; letter-spacing: -0.035em; }
+  @media (min-width: 900px) { .hero h1 { margin-right: -7rem; } }
+  .hero-foot { display: flex; gap: 1.5rem; align-items: flex-start; margin-top: clamp(2rem, 4vw, 3rem); max-width: 30rem; }
+  .rule { flex: none; width: 4.5rem; height: 1px; margin-top: 0.85rem; background: var(--ink); }
+  .hero-foot p { color: var(--muted); }
+  .hero-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1rem 2rem; margin: 2rem 0 0 6rem; }
+  .line-link {
+    display: inline-block; padding: 0 0 0.35rem; border: 0; background: none; cursor: pointer;
+    font-size: 0.78rem; font-weight: 450; letter-spacing: 0.24em; text-transform: uppercase; text-decoration: none;
+    background-image: linear-gradient(var(--ink), var(--ink)), linear-gradient(var(--clay), var(--clay));
+    background-size: 100% 1px, 0 1px; background-position: 0 100%, 0 100%; background-repeat: no-repeat;
+    transition: background-size 0.5s ease;
+  }
+  .line-link:hover { background-size: 100% 1px, 100% 1px; color: var(--clay-ink); }
+  .quiet-link { font-family: var(--serif); font-size: 1.35rem; font-style: italic; text-decoration: none; color: var(--muted); }
+  .quiet-link:hover { color: var(--ink); }
+  .hero-photo { position: relative; z-index: 1; }
+  @media (min-width: 900px) { .hero-photo { margin-top: 6rem; margin-bottom: -10rem; } }
+  .hero-photo :global(img) { width: 100%; height: clamp(26rem, 82vh, 52rem); object-fit: cover; object-position: 55% 40%; filter: sepia(0.18) saturate(0.72) contrast(0.96) brightness(1.03); }
+  .hero-photo figcaption { display: flex; gap: 0.75rem; align-items: baseline; margin-top: 0.75rem; font-size: 0.82rem; color: var(--muted); }
+  .est { display: none; }
+  @media (min-width: 1100px) {
+    .est { display: block; position: absolute; left: -3.25rem; top: 2rem; writing-mode: vertical-rl; rotate: 180deg; font-size: 0.68rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--muted); padding-bottom: 1rem; border-right: 1px solid var(--line); }
+  }
+
+  /* Prices */
+  .prices { padding-block: clamp(5rem, 12vw, 10rem) clamp(4rem, 9vw, 7rem); background: var(--bg-2); }
+  @media (min-width: 900px) { .prices { padding-top: 14rem; } }
+  .prices-head { display: grid; gap: 1rem; max-width: 40rem; }
+  .prices-head h2 { font-size: clamp(3.2rem, 9vw, 7rem); }
+  .prices-sub { color: var(--muted); max-width: 30rem; }
+  .tabs { margin-top: clamp(2.5rem, 5vw, 4rem); }
+  .tablist:not([hidden]) { display: flex; gap: 0.25rem clamp(1rem, 3vw, 2.75rem); border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+  [role='tab'] {
+    flex: none; position: relative; padding: 0.9rem 0 1rem; border: 0; background: none; cursor: pointer;
+    font-family: var(--serif); font-size: clamp(1.35rem, 3vw, 1.9rem); font-weight: 400; color: var(--muted); transition: color 0.3s;
+  }
+  [role='tab']::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--clay); scale: 0 1; transform-origin: left; transition: scale 0.45s ease; }
+  [role='tab'][aria-selected='true'] { color: var(--ink); }
+  [role='tab'][aria-selected='true']::after { scale: 1 1; }
+  [role='tab']:hover { color: var(--ink); }
+  .panel { padding-top: 2rem; }
+  .panel + .panel { margin-top: 3rem; }
+  .is-enhanced .panel + .panel { margin-top: 0; }
+  .is-enhanced .panel-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .panel-title { font-size: 2.2rem; }
+  .panel-intro { color: var(--muted); max-width: 34rem; font-size: 0.98rem; }
+  .price-table { width: 100%; margin-top: 1.75rem; border-collapse: collapse; font-variant-numeric: lining-nums tabular-nums; }
+  .price-table thead th { padding: 0 0 0.8rem 0.75rem; font-size: 0.68rem; font-weight: 450; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); text-align: right; }
+  .price-table tbody th { padding: 1.1rem 1rem 1.1rem 0; text-align: left; font-family: var(--serif); font-size: clamp(1.3rem, 2.6vw, 1.7rem); font-weight: 400; line-height: 1.15; }
+  .price-table tbody th span { display: block; margin-top: 0.2rem; font-family: var(--sans); font-size: 0.85rem; font-weight: 350; color: var(--muted); }
+  .price-table td { padding: 1.1rem 0 1.1rem 0.75rem; text-align: right; white-space: nowrap; font-size: 1rem; }
+  .price-table tbody tr { border-top: 1px solid var(--line); transition: background 0.3s; }
+  .price-table tbody tr:hover { background: rgb(255 255 255 / 0.45); }
+  .price-table td:last-child { color: var(--clay-ink); }
+  .price-table.flat td:last-child { color: var(--ink); }
+  @media (min-width: 700px) { .price-table td { width: 8.5rem; } }
+  @media (max-width: 520px) { .price-table thead th { letter-spacing: 0.1em; font-size: 0.6rem; } .price-table td { font-size: 0.92rem; padding-left: 0.6rem; } }
+
+  /* Team */
+  .team { padding-block: clamp(5rem, 10vw, 8rem); }
+  .team h2 { margin-top: 1rem; font-size: clamp(2.8rem, 7vw, 5.5rem); max-width: 12ch; }
+  .team-grid { list-style: none; padding: 0; margin-top: clamp(2.5rem, 6vw, 4.5rem); display: grid; gap: 3rem 2rem; }
+  @media (min-width: 760px) { .team-grid { grid-template-columns: repeat(3, 1fr); } .person:nth-child(2) { margin-top: 5rem; } .person:nth-child(3) { margin-top: 2.5rem; } }
+  .monogram { display: grid; place-items: end start; aspect-ratio: 4 / 5; padding: 0 0 0.5rem 1rem; font-family: var(--serif); font-size: clamp(9rem, 20vw, 15rem); font-weight: 300; font-style: italic; line-height: 0.75; color: rgb(255 255 255 / 0.85); overflow: hidden; transition: letter-spacing 0.6s ease; }
+  .tone-clay .monogram { background: var(--clay); }
+  .tone-sage .monogram { background: var(--sage-ink); }
+  .tone-sand .monogram { background: var(--sand); color: rgb(255 255 255 / 0.95); }
+  .person:hover .monogram { letter-spacing: 0.04em; }
+  .role { margin-top: 1.25rem; font-size: 0.7rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--clay-ink); }
+  .person h3 { margin-top: 0.35rem; font-size: 2.1rem; font-weight: 400; }
+  .focus { margin-top: 0.6rem; color: var(--muted); max-width: 22rem; }
+  .since { margin-top: 0.75rem; font-family: var(--serif); font-style: italic; font-size: 1.1rem; }
+
+  /* Gallery marquee */
+  .gallery { padding-bottom: clamp(4rem, 9vw, 7rem); overflow: hidden; }
+  .marquee { overflow-x: auto; scrollbar-width: none; }
+  .marquee-track { list-style: none; padding: 0; display: flex; align-items: center; gap: clamp(1.5rem, 3vw, 2.5rem); width: max-content; }
+  .m-img { width: clamp(11rem, 22vw, 16rem); aspect-ratio: 3 / 4; overflow: hidden; }
+  .m-img:nth-child(4n + 3) { aspect-ratio: 1; }
+  .m-img :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: var(--pos); scale: 1.5; transform-origin: var(--pos); filter: sepia(0.18) saturate(0.7) contrast(0.96) brightness(1.03); }
+  .m-word { font-family: var(--serif); font-style: italic; font-weight: 300; font-size: clamp(3rem, 7vw, 5.5rem); color: var(--clay-ink); }
+  @media (prefers-reduced-motion: no-preference) {
+    .marquee { overflow: hidden; }
+    .marquee-track { animation: drift 90s linear infinite; }
+    .marquee:hover .marquee-track { animation-play-state: paused; }
+    @keyframes drift { to { translate: -50% 0; } }
+  }
+
+  /* Booking */
+  .book { background: var(--ink); color: var(--bg); padding-block: clamp(4.5rem, 10vw, 8rem); }
+  .book .label { color: #b9b0a5; }
+  .book .num, .book h2 em { color: #e3a688; }
+  .book-grid { display: grid; gap: 3rem; }
+  @media (min-width: 900px) { .book-grid { grid-template-columns: 4fr 6fr; gap: 6rem; } }
+  .book h2 { margin-top: 1rem; font-size: clamp(2.8rem, 6vw, 5rem); }
+  .book-intro p:not(.label) { margin-top: 1.5rem; color: #cfc6bb; max-width: 24rem; }
+  .booker { display: grid; gap: 2rem; }
+  fieldset { border: 0; padding: 0; min-width: 0; }
+  legend { padding: 0; margin-bottom: 0.9rem; font-size: 0.72rem; letter-spacing: 0.24em; text-transform: uppercase; color: #b9b0a5; }
+  .step { font-family: var(--serif); font-style: italic; font-size: 1.15rem; letter-spacing: 0; text-transform: none; color: #e3a688; margin-right: 0.5rem; }
+  .choices { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .hint { color: #b9b0a5; font-size: 0.9rem; }
+  .choices :global(.choice) { position: relative; }
+  .choices :global(.choice input) { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .choices :global(.choice span) { display: block; padding: 0.55rem 1rem; border: 1px solid rgb(245 241 234 / 0.3); font-size: 0.95rem; transition: background 0.25s, border-color 0.25s, color 0.25s; }
+  .choices :global(.choice:hover span) { border-color: var(--bg); }
+  .choices :global(.choice input:checked + span) { background: var(--bg); color: var(--ink); border-color: var(--bg); }
+  .choices :global(.choice input:focus-visible + span) { outline: 1.5px solid #e3a688; outline-offset: 3px; }
+  .book-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding-top: 1.5rem; border-top: 1px solid rgb(245 241 234 / 0.2); }
+  .summary { font-family: var(--serif); font-style: italic; font-size: 1.35rem; }
+  .booker button[type='submit'] { padding: 0.95rem 1.6rem; border: 1px solid #e3a688; background: #e3a688; color: var(--ink); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; cursor: pointer; transition: background 0.3s, color 0.3s; }
+  .booker button[type='submit']:hover { background: transparent; color: #e3a688; }
+  .confirm { padding: 2rem 0; outline: none; }
+  .confirm-mark { font-family: var(--serif); font-size: 3rem; line-height: 1; color: #e3a688; }
+  .confirm h3 { margin-top: 0.5rem; font-size: clamp(2.2rem, 5vw, 3.4rem); }
+  .confirm h3 em { color: #b9b0a5; font-size: 0.6em; }
+  .confirm p { margin-top: 1rem; }
+  .confirm-small { color: #b9b0a5; font-size: 0.9rem; max-width: 30rem; }
+  .confirm .line-link { margin-top: 1.5rem; color: var(--bg); background-image: linear-gradient(var(--bg), var(--bg)), linear-gradient(#e3a688, #e3a688); }
+  [hidden] { display: none !important; }
+
+  /* First visit */
+  .first { display: grid; }
+  @media (min-width: 900px) { .first { grid-template-columns: 1.15fr 0.85fr; align-items: stretch; } }
+  .first-photo { min-height: 20rem; overflow: hidden; }
+  .first-photo :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 40% 60%; filter: sepia(0.18) saturate(0.7) contrast(0.96) brightness(1.03); }
+  .first-body { padding: clamp(3rem, 7vw, 6rem) clamp(1.25rem, 5vw, 5rem); }
+  .first h2 { margin-top: 1rem; font-size: clamp(2.6rem, 5.5vw, 4.4rem); }
+  .first-list { list-style: none; padding: 0; margin-top: 2.5rem; counter-reset: f; }
+  .first-list li { counter-increment: f; position: relative; padding: 1.25rem 0 1.25rem 3rem; border-top: 1px solid var(--line); }
+  .first-list li::before { content: counter(f, lower-roman) '.'; position: absolute; left: 0; top: 1.15rem; font-family: var(--serif); font-style: italic; font-size: 1.3rem; color: var(--clay-ink); }
+  .first-list h3 { font-size: 1.7rem; font-weight: 400; }
+  .first-list p { margin-top: 0.35rem; color: var(--muted); font-size: 0.98rem; }
+
+  /* Visit */
+  .visit { display: grid; gap: 2.5rem; padding-block: clamp(4rem, 8vw, 6rem); border-top: 1px solid var(--line); }
+  @media (min-width: 760px) { .visit { grid-template-columns: 1.2fr 1fr 1.3fr; } }
+  .visit .label { margin-bottom: 0.75rem; }
+  .visit address, .visit > div:not(.opening) { font-style: normal; font-family: var(--serif); font-size: 1.6rem; line-height: 1.3; }
+  .visit a { text-decoration: none; border-bottom: 1px solid var(--line); }
+  .visit a:hover { border-color: var(--clay); }
+  .opening div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.35rem 0; border-bottom: 1px solid var(--line); font-size: 1rem; }
+  .opening dt { color: var(--muted); }
+
+  .foot { border-top: 1px solid var(--line); padding-block: 2rem; font-size: 0.85rem; color: var(--muted); }
+  .foot-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem 2rem; }
+  .foot-mark { font-family: var(--serif); font-size: 1.5rem; color: var(--ink); }
+</style>
